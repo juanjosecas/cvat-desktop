@@ -330,6 +330,7 @@ class ServerViewSet(viewsets.ViewSet):
         data = {
             "ANALYTICS": settings.ANALYTICS_ENABLED,
             "WHATS_NEW": settings.CVAT_NEWS_ENABLED,
+            "SINGLE_USER": settings.IAM_SINGLE_USER,
             "MODELS": to_bool(
                 os.environ.get("CVAT_SERVERLESS", False)
             ),  # not used anymore, remove later

@@ -12021,9 +12021,12 @@ components:
           type: boolean
         WHATS_NEW:
           type: boolean
+        SINGLE_USER:
+          type: boolean
       required:
       - ANALYTICS
       - MODELS
+      - SINGLE_USER
       - WHATS_NEW
     ProjectFileRequest:
       type: object

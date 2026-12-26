@@ -219,6 +219,10 @@ class OpenPolicyAgentPermission(metaclass=ABCMeta):
             setattr(self, name, val)
 
     def check_access(self) -> PermissionResult:
+        if settings.IAM_SINGLE_USER:
+            # The policies allow administrators all actions
+            return PermissionResult(allow=self.group_name == settings.IAM_ADMIN_ROLE)
+
         with make_requests_session() as session:
             response = session.post(self.url, json=self.payload)
             output = response.json()["result"]
@@ -247,6 +251,10 @@ class OpenPolicyAgentPermission(metaclass=ABCMeta):
         return queryset.alias(org_filter_proof=Value(True))
 
     def filter(self, queryset):
+        if settings.IAM_SINGLE_USER:
+            # All objects belong to the only user, and there are no organizations
+            return self.add_org_filter_proof(queryset)
+
         url = self.url.replace("/allow", "/filter")
 
         with make_requests_session() as session:

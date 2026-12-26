@@ -287,6 +287,10 @@ IAM_TYPE = "BASIC"
 IAM_BASE_EXCEPTION = None  # a class which will be used by IAM to report errors
 IAM_DEFAULT_ROLE = "user"
 
+# Makes authorization decisions locally instead of using Open Policy Agent.
+# Only for deployments with exactly one user, who has the admin role.
+IAM_SINGLE_USER = False
+
 IAM_ADMIN_ROLE = "admin"
 # Index in the list below corresponds to the priority (0 has highest priority)
 IAM_ROLES = [IAM_ADMIN_ROLE, "user", "worker"]
