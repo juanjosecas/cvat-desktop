@@ -130,7 +130,12 @@ async function main() {
 
     blockRemoteRequests(origin);
     setUpWindow(window, origin);
-    await window.loadURL(url);
+    await window.loadURL(url).catch((error) => {
+        // Another navigation, such as a page reload, has replaced this one
+        if (error.code !== 'ERR_ABORTED') {
+            throw error;
+        }
+    });
 }
 
 if (app.requestSingleInstanceLock()) {
