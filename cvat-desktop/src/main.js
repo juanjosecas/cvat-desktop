@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
@@ -24,9 +25,20 @@ let backend = null;
 let backendExited = null;
 let quitting = false;
 
+/** Opens the backend log of this launch. The log of the previous launch is kept next to it. */
+function openBackendLog() {
+    const logFile = path.join(app.getPath('logs'), 'backend.log');
+    fs.mkdirSync(path.dirname(logFile), { recursive: true });
+    if (fs.existsSync(logFile)) {
+        fs.renameSync(logFile, `${logFile}.old`);
+    }
+    return fs.createWriteStream(logFile);
+}
+
 /** Starts the backend. Resolves with the URL that opens an authorized session. */
 function startBackend() {
     return new Promise((resolve, reject) => {
+        const log = openBackendLog();
         let errorOutput = '';
 
         backend = spawn(PYTHON, [path.join(REPOSITORY_ROOT, 'manage.py'), 'rundesktop'], {
@@ -40,7 +52,7 @@ function startBackend() {
         });
 
         backend.stderr.on('data', (data) => {
-            process.stderr.write(data);
+            log.write(data);
             errorOutput = (errorOutput + data).slice(-MAX_ERROR_DETAILS_LENGTH);
         });
         readline.createInterface({ input: backend.stdout }).once('line', (line) => resolve(JSON.parse(line).url));
