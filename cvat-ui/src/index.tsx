@@ -75,6 +75,7 @@ interface StateToProps {
     user: any;
     growth: GrowthState;
     pluginComponents: PluginsState['components'];
+    isSingleUser: boolean;
     invitationsFetching: boolean;
     invitationsInitialized: boolean;
     requestsFetching: boolean;
@@ -128,6 +129,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
         user: auth.user,
         growth,
         pluginComponents: plugins.components,
+        isSingleUser: plugins.list.SINGLE_USER,
         invitationsFetching: invitations.fetching,
         invitationsInitialized: invitations.initialized,
         requestsFetching: requests.fetching,

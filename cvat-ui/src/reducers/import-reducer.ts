@@ -138,6 +138,25 @@ export default (state: ImportState = defaultState, action: ImportActions): Impor
             }
             return state;
         }
+        case ImportActionTypes.IMPORT_DATASET_SUCCESS:
+        case ImportActionTypes.IMPORT_DATASET_FAILED: {
+            const { instance } = action.payload;
+            const isProject = defineActititiesField(instance) === 'projects';
+            if (!isProject || state.projects.dataset.uploadState.id !== instance.id) {
+                return state;
+            }
+
+            return {
+                ...state,
+                projects: {
+                    ...state.projects,
+                    dataset: {
+                        ...state.projects.dataset,
+                        uploadState: defaultState.projects.dataset.uploadState,
+                    },
+                },
+            };
+        }
         case ImportActionTypes.OPEN_IMPORT_BACKUP_MODAL: {
             const { instanceType } = action.payload;
             const field = `${instanceType}s` as 'projects' | 'tasks';

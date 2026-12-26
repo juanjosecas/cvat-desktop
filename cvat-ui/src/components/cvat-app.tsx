@@ -88,6 +88,8 @@ import InvitationWatcher from './invitation-watcher/invitation-watcher';
 import SelectOrganizationModal from './select-organization-modal/select-organization-modal';
 import BulkProgress from './bulk-progress';
 import ProfilePageComponent from './profile-page/profile-page';
+import { isAdvancedMode } from './desktop/advanced-mode';
+import { desktopRoutes } from './desktop/routes';
 import ServerUnavailableComponent from './server-unavailable/server-unavailable';
 import GitHubStarModal from './github-star-prompt/github-star-modal';
 
@@ -126,6 +128,7 @@ interface CVATAppProps {
     user: any;
     growth: GrowthState;
     pluginComponents: PluginsState['components'];
+    isSingleUser: boolean;
     invitationsFetching: boolean;
     invitationsInitialized: boolean;
     requestsFetching: boolean;
@@ -524,6 +527,7 @@ class CVATApplication extends React.PureComponent<CVATAppProps & RouteComponentP
             userAgreementsInitialized,
             serverAPISchemaInitialized,
             pluginComponents,
+            isSingleUser,
             user,
             growth,
             location,
@@ -551,6 +555,7 @@ class CVATApplication extends React.PureComponent<CVATAppProps & RouteComponentP
 
         const queryParams = new URLSearchParams(location.search);
         const authParams = authQuery(queryParams);
+        const landingPage = isSingleUser && !isAdvancedMode() ? '/home' : '/tasks';
 
         if (readyForRender) {
             if (user && user.isVerified) {
@@ -604,6 +609,9 @@ class CVATApplication extends React.PureComponent<CVATAppProps & RouteComponentP
                                         <Route exact path='/organization' component={OrganizationPage} />
                                         <Route exact path='/requests' component={RequestsPage} />
                                         <Route exact path='/profile' component={ProfilePageComponent} />
+                                        {isSingleUser && desktopRoutes.map(([path, component]) => (
+                                            <Route exact key={path} path={path} component={component} />
+                                        ))}
                                         { routesToRender }
                                         <Route
                                             path='/models'
@@ -615,7 +623,7 @@ class CVATApplication extends React.PureComponent<CVATAppProps & RouteComponentP
                                         <Redirect
                                             push
                                             to={{
-                                                pathname: queryParams.get('next') ?? '/tasks',
+                                                pathname: queryParams.get('next') ?? landingPage,
                                                 search: authParams ? new URLSearchParams(authParams).toString() : '',
                                             }}
                                         />

@@ -34,6 +34,8 @@ import config from 'config';
 import { Organization } from 'cvat-core-wrapper';
 import CVATTooltip from 'components/common/cvat-tooltip';
 import CVATLogo from 'components/common/cvat-logo';
+import { setAdvancedMode, useAdvancedMode } from 'components/desktop/advanced-mode';
+import DesktopNavigation from 'components/desktop/desktop-navigation';
 import { switchSettingsModalVisible as switchSettingsModalVisibleAction } from 'actions/settings-actions';
 import { logoutAsync } from 'actions/auth-actions';
 import { shortcutsActions, registerComponentShortcuts } from 'actions/shortcuts-actions';
@@ -198,6 +200,7 @@ function HeaderComponent(props: Props): JSX.Element {
     }, []);
 
     const history = useHistory();
+    const advancedMode = useAdvancedMode();
     const location = useLocation();
 
     const handlers: Record<keyof typeof componentShortcuts, (event?: KeyboardEvent) => void> = {
@@ -416,98 +419,116 @@ function HeaderComponent(props: Props): JSX.Element {
             `${baseClass} cvat-active-header-button` : baseClass;
     };
 
+    const fullNavigation = (
+        <>
+            <Button
+                className={getButtonClassName('projects')}
+                type='link'
+                value='projects'
+                href='/projects?page=1'
+                onClick={(event: React.MouseEvent): void => {
+                    event.preventDefault();
+                    history.push('/projects');
+                }}
+            >
+                Projects
+            </Button>
+            <Button
+                className={getButtonClassName('tasks')}
+                type='link'
+                value='tasks'
+                href='/tasks?page=1'
+                onClick={(event: React.MouseEvent): void => {
+                    event.preventDefault();
+                    history.push('/tasks');
+                }}
+            >
+                Tasks
+            </Button>
+            <Button
+                className={getButtonClassName('jobs')}
+                type='link'
+                value='jobs'
+                href='/jobs?page=1'
+                onClick={(event: React.MouseEvent): void => {
+                    event.preventDefault();
+                    history.push('/jobs');
+                }}
+            >
+                Jobs
+            </Button>
+            <Button
+                className={getButtonClassName('cloudstorages')}
+                type='link'
+                value='cloudstorages'
+                href='/cloudstorages?page=1'
+                onClick={(event: React.MouseEvent): void => {
+                    event.preventDefault();
+                    history.push('/cloudstorages');
+                }}
+            >
+                Cloud Storages
+            </Button>
+            <Button
+                className={getButtonClassName('requests')}
+                type='link'
+                value='requests'
+                href='/requests?page=1'
+                onClick={(event: React.MouseEvent): void => {
+                    event.preventDefault();
+                    history.push('/requests');
+                }}
+            >
+                Requests
+            </Button>
+            {isModelsPageAvailable ? (
+                <Button
+                    className={getButtonClassName('models')}
+                    type='link'
+                    value='models'
+                    href='/models'
+                    onClick={(event: React.MouseEvent): void => {
+                        event.preventDefault();
+                        history.push('/models');
+                    }}
+                >
+                    Models
+                </Button>
+            ) : null}
+            {isAnalyticsPluginActive && user.hasAnalyticsAccess ? (
+                <Button
+                    className={getButtonClassName('analytics', false)}
+                    type='link'
+                    href='/analytics'
+                    onClick={(event: React.MouseEvent): void => {
+                        event.preventDefault();
+                        window.open('/analytics', '_blank');
+                    }}
+                >
+                    Analytics
+                </Button>
+            ) : null}
+            {isSingleUser ? (
+                <Button
+                    className='cvat-header-button cvat-desktop-simple-mode-button'
+                    type='link'
+                    onClick={(): void => {
+                        setAdvancedMode(false);
+                        history.push('/home');
+                    }}
+                >
+                    Simple mode
+                </Button>
+            ) : null}
+        </>
+    );
+
     return (
         <Layout.Header className='cvat-header'>
             <GlobalHotKeys keyMap={subKeyMap(componentShortcuts, keyMap)} handlers={handlers} />
             <div className='cvat-left-header'>
                 <CVATLogo />
-                <Button
-                    className={getButtonClassName('projects')}
-                    type='link'
-                    value='projects'
-                    href='/projects?page=1'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/projects');
-                    }}
-                >
-                    Projects
-                </Button>
-                <Button
-                    className={getButtonClassName('tasks')}
-                    type='link'
-                    value='tasks'
-                    href='/tasks?page=1'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/tasks');
-                    }}
-                >
-                    Tasks
-                </Button>
-                <Button
-                    className={getButtonClassName('jobs')}
-                    type='link'
-                    value='jobs'
-                    href='/jobs?page=1'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/jobs');
-                    }}
-                >
-                    Jobs
-                </Button>
-                <Button
-                    className={getButtonClassName('cloudstorages')}
-                    type='link'
-                    value='cloudstorages'
-                    href='/cloudstorages?page=1'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/cloudstorages');
-                    }}
-                >
-                    Cloud Storages
-                </Button>
-                <Button
-                    className={getButtonClassName('requests')}
-                    type='link'
-                    value='requests'
-                    href='/requests?page=1'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/requests');
-                    }}
-                >
-                    Requests
-                </Button>
-                {isModelsPageAvailable ? (
-                    <Button
-                        className={getButtonClassName('models')}
-                        type='link'
-                        value='models'
-                        href='/models'
-                        onClick={(event: React.MouseEvent): void => {
-                            event.preventDefault();
-                            history.push('/models');
-                        }}
-                    >
-                        Models
-                    </Button>
-                ) : null}
-                {isAnalyticsPluginActive && user.hasAnalyticsAccess ? (
-                    <Button
-                        className={getButtonClassName('analytics', false)}
-                        type='link'
-                        href='/analytics'
-                        onClick={(event: React.MouseEvent): void => {
-                            event.preventDefault();
-                            window.open('/analytics', '_blank');
-                        }}
-                    >
-                        Analytics
-                    </Button>
-                ) : null}
+                {isSingleUser && !advancedMode ? <DesktopNavigation /> : fullNavigation}
             </div>
             <div className='cvat-right-header'>
                 {props.whatsNewEnabled && (
