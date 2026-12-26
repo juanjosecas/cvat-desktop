@@ -12,6 +12,7 @@ const defaultState: PluginsState = {
     list: {
         ANALYTICS: false,
         WHATS_NEW: false,
+        SINGLE_USER: false,
     },
     current: {},
     callbacks: {

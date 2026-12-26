@@ -70,6 +70,7 @@ export const getPluginsAsync = (): ThunkAction => async (dispatch): Promise<void
         dispatch(pluginActions.checkPluginsSuccess({
             [SupportedPlugins.ANALYTICS]: installedApps[SupportedPlugins.ANALYTICS] ?? false,
             [SupportedPlugins.WHATS_NEW]: installedApps[SupportedPlugins.WHATS_NEW] ?? false,
+            [SupportedPlugins.SINGLE_USER]: installedApps[SupportedPlugins.SINGLE_USER] ?? false,
         }));
     } catch (error) {
         dispatch(pluginActions.checkPluginsFailed(error));

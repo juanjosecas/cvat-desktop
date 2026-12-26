@@ -27,6 +27,7 @@ interface MenuItemsData {
     selectedIds: number[];
     isExportDatasetDisabled: boolean;
     isQualityControlDisabled: boolean;
+    isSingleUser: boolean;
 }
 
 const bulkAllowedKeys = ['edit_assignee', 'backup_task', 'export_task_dataset', 'delete_task', 'edit_organization'];
@@ -50,6 +51,7 @@ export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuP
         onDeleteTask,
         isExportDatasetDisabled,
         isQualityControlDisabled,
+        isSingleUser,
     } = menuItemsData;
 
     const isBulkMode = selectedIds.length > 1;
@@ -94,12 +96,14 @@ export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuP
         disabled: isDisabled('backup_task'),
     }, 40]);
 
-    menuItems.push([{
-        key: 'edit_assignee',
-        onClick: () => startEditField('assignee'),
-        label: <CVATMenuEditLabel>{withCount('Assignee', 'edit_assignee')}</CVATMenuEditLabel>,
-        disabled: isDisabled('edit_assignee'),
-    }, 50]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'edit_assignee',
+            onClick: () => startEditField('assignee'),
+            label: <CVATMenuEditLabel>{withCount('Assignee', 'edit_assignee')}</CVATMenuEditLabel>,
+            disabled: isDisabled('edit_assignee'),
+        }, 50]);
+    }
 
     menuItems.push([{
         key: 'view-analytics',
@@ -137,15 +141,17 @@ export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuP
             disabled: isDisabled('move_task_to_project'),
         }, 90]);
 
-        menuItems.push([{
-            key: 'edit_organization',
-            onClick: () => startEditField('organization'),
-            label: (
-                <CVATMenuEditLabel>
-                    {withCount('Organization', 'edit_organization')}
-                </CVATMenuEditLabel>
-            ),
-        }, 100]);
+        if (!isSingleUser) {
+            menuItems.push([{
+                key: 'edit_organization',
+                onClick: () => startEditField('organization'),
+                label: (
+                    <CVATMenuEditLabel>
+                        {withCount('Organization', 'edit_organization')}
+                    </CVATMenuEditLabel>
+                ),
+            }, 100]);
+        }
     }
 
     menuItems.push([{

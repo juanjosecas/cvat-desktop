@@ -20,6 +20,7 @@ interface MenuItemsData {
     selectedIds: number[];
     isExportDatasetDisabled: boolean;
     isQualityControlDisabled: boolean;
+    isSingleUser: boolean;
 }
 
 export default function ProjectActionsItems(
@@ -37,6 +38,7 @@ export default function ProjectActionsItems(
         selectedIds = [],
         isExportDatasetDisabled,
         isQualityControlDisabled,
+        isSingleUser,
     } = menuItemsData;
 
     const isBulkMode = selectedIds.length > 1;
@@ -67,12 +69,14 @@ export default function ProjectActionsItems(
         disabled: isDisabled('backup-project'),
     }, 20]);
 
-    menuItems.push([{
-        key: 'edit_assignee',
-        onClick: () => startEditField('assignee'),
-        label: <CVATMenuEditLabel>{withCount('Assignee', 'edit_assignee')}</CVATMenuEditLabel>,
-        disabled: isDisabled('edit_assignee'),
-    }, 30]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'edit_assignee',
+            onClick: () => startEditField('assignee'),
+            label: <CVATMenuEditLabel>{withCount('Assignee', 'edit_assignee')}</CVATMenuEditLabel>,
+            disabled: isDisabled('edit_assignee'),
+        }, 30]);
+    }
 
     menuItems.push([{
         key: 'view-analytics',
@@ -86,21 +90,25 @@ export default function ProjectActionsItems(
         disabled: isDisabled('quality-control') || isQualityControlDisabled,
     }, 50]);
 
-    menuItems.push([{
-        key: 'set-webhooks',
-        label: <Link to={`/projects/${projectId}/webhooks`}>Setup webhooks</Link>,
-        disabled: isDisabled('set-webhooks'),
-    }, 60]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'set-webhooks',
+            label: <Link to={`/projects/${projectId}/webhooks`}>Setup webhooks</Link>,
+            disabled: isDisabled('set-webhooks'),
+        }, 60]);
+    }
 
     menuItems.push([{
         type: 'divider',
     }, 69]);
 
-    menuItems.push([{
-        key: 'edit_organization',
-        onClick: () => startEditField('organization'),
-        label: <CVATMenuEditLabel>Organization</CVATMenuEditLabel>,
-    }, 70]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'edit_organization',
+            onClick: () => startEditField('organization'),
+            label: <CVATMenuEditLabel>Organization</CVATMenuEditLabel>,
+        }, 70]);
+    }
 
     menuItems.push([{
         key: 'delete',

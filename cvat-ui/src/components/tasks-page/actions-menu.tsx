@@ -62,6 +62,7 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
         tasksQuery: state.tasks.gettingQuery,
     }), shallowEqual);
 
+    const isSingleUser = useSelector((state: CombinedState) => state.plugins.list.SINGLE_USER);
     const isBulkMode = selectedIds.length > 1;
     const isExportDatasetDisabled = isBulkMode &&
         new Set(
@@ -273,6 +274,7 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
             selectedIds,
             isExportDatasetDisabled,
             isQualityControlDisabled: taskInstance.dimension === DimensionType.DIMENSION_1D,
+            isSingleUser,
         }, props);
     }
 

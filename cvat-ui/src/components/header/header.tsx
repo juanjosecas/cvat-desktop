@@ -57,6 +57,7 @@ interface StateToProps {
     logoutFetching: boolean;
     isAnalyticsPluginActive: boolean;
     whatsNewEnabled: boolean;
+    isSingleUser: boolean;
     organizationFetching: boolean;
     currentOrganization: any | null;
     organizationsList: Organization[];
@@ -124,6 +125,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
         logoutFetching,
         isAnalyticsPluginActive: list.ANALYTICS,
         whatsNewEnabled: list.WHATS_NEW,
+        isSingleUser: list.SINGLE_USER,
         organizationFetching,
         currentOrganization,
         organizationsList,
@@ -165,6 +167,7 @@ function HeaderComponent(props: Props): JSX.Element {
         shortcutsModalVisible,
         switchSettingsShortcut,
         isAnalyticsPluginActive,
+        isSingleUser,
         organizationFetching,
         currentOrganization,
         organizationsList,
@@ -294,7 +297,7 @@ function HeaderComponent(props: Props): JSX.Element {
     const plugins = usePlugins((state: CombinedState) => state.plugins.components.header.userMenu.items, props);
 
     const menuItems: [NonNullable<MenuProps['items']>[0], number][] = [];
-    if (user.isStaff) {
+    if (user.isStaff && !isSingleUser) {
         menuItems.push([{
             key: 'admin_page',
             icon: <ControlOutlined />,
@@ -305,64 +308,68 @@ function HeaderComponent(props: Props): JSX.Element {
         }, 0]);
     }
 
-    menuItems.push([{
-        key: 'profile',
-        icon: <UserOutlined />,
-        onClick: (): void => {
-            history.push('/profile');
-        },
-        label: 'Profile',
-    }, 10]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'profile',
+            icon: <UserOutlined />,
+            onClick: (): void => {
+                history.push('/profile');
+            },
+            label: 'Profile',
+        }, 10]);
+    }
 
     const viewType: 'menu' | 'list' = (organizationsList?.length || 0) > 5 ? 'list' : 'menu';
 
-    menuItems.push([{
-        key: 'organization',
-        icon: organizationFetching || organizationsListFetching ? <LoadingOutlined /> : <TeamOutlined />,
-        label: 'Organization',
-        disabled: organizationFetching || organizationsListFetching,
-        children: [
-            ...(currentOrganization ? [{
-                key: 'open_organization',
-                icon: <SettingOutlined />,
-                label: 'Settings',
-                className: 'cvat-header-menu-open-organization',
-                onClick: () => history.push('/organization'),
-            }] : []), {
-                key: 'invitations',
-                icon: <MailOutlined />,
-                label: 'Invitations',
-                className: 'cvat-header-menu-organization-invitations-item',
-                onClick: () => history.push('/invitations'),
-            }, {
-                key: 'create_organization',
-                icon: <PlusOutlined />,
-                label: 'Create',
-                className: 'cvat-header-menu-create-organization',
-                onClick: () => history.push('/organizations/create'),
-            },
-            ...(!!organizationsList && viewType === 'list' ? [{
-                key: 'switch_organization',
-                label: 'Switch organization',
-                onClick: () => {
-                    openSelectOrganizationModal(setNewOrganization);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'organization',
+            icon: organizationFetching || organizationsListFetching ? <LoadingOutlined /> : <TeamOutlined />,
+            label: 'Organization',
+            disabled: organizationFetching || organizationsListFetching,
+            children: [
+                ...(currentOrganization ? [{
+                    key: 'open_organization',
+                    icon: <SettingOutlined />,
+                    label: 'Settings',
+                    className: 'cvat-header-menu-open-organization',
+                    onClick: () => history.push('/organization'),
+                }] : []), {
+                    key: 'invitations',
+                    icon: <MailOutlined />,
+                    label: 'Invitations',
+                    className: 'cvat-header-menu-organization-invitations-item',
+                    onClick: () => history.push('/invitations'),
+                }, {
+                    key: 'create_organization',
+                    icon: <PlusOutlined />,
+                    label: 'Create',
+                    className: 'cvat-header-menu-create-organization',
+                    onClick: () => history.push('/organizations/create'),
                 },
-            }] : []),
-            ...(!!organizationsList && viewType === 'menu' ? [{
-                type: 'divider' as const,
-            }, {
-                key: '$personal',
-                label: 'Personal workspace',
-                className: !currentOrganization ? 'cvat-header-menu-active-organization-item' : 'cvat-header-menu-organization-item',
-                onClick: resetOrganization,
-            }, ...organizationsList.map((organization: Organization) => ({
-                key: organization.slug,
-                onClick: () => setNewOrganization(organization),
-                className: currentOrganization?.slug === organization.slug ? 'cvat-header-menu-active-organization-item' : 'cvat-header-menu-organization-item',
-                label: organization.slug,
-            }))] : []),
-        ],
-    }, 20]);
+                ...(!!organizationsList && viewType === 'list' ? [{
+                    key: 'switch_organization',
+                    label: 'Switch organization',
+                    onClick: () => {
+                        openSelectOrganizationModal(setNewOrganization);
+                    },
+                }] : []),
+                ...(!!organizationsList && viewType === 'menu' ? [{
+                    type: 'divider' as const,
+                }, {
+                    key: '$personal',
+                    label: 'Personal workspace',
+                    className: !currentOrganization ? 'cvat-header-menu-active-organization-item' : 'cvat-header-menu-organization-item',
+                    onClick: resetOrganization,
+                }, ...organizationsList.map((organization: Organization) => ({
+                    key: organization.slug,
+                    onClick: () => setNewOrganization(organization),
+                    className: currentOrganization?.slug === organization.slug ? 'cvat-header-menu-active-organization-item' : 'cvat-header-menu-organization-item',
+                    label: organization.slug,
+                }))] : []),
+            ],
+        }, 20]);
+    }
 
     menuItems.push([{
         key: 'settings',
@@ -379,13 +386,15 @@ function HeaderComponent(props: Props): JSX.Element {
         label: 'About',
     }, 40]);
 
-    menuItems.push([{
-        key: 'logout',
-        icon: logoutFetching ? <LoadingOutlined /> : <LogoutOutlined />,
-        onClick: () => history.push('/auth/logout'),
-        label: 'Logout',
-        disabled: logoutFetching,
-    }, 50]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: 'logout',
+            icon: logoutFetching ? <LoadingOutlined /> : <LogoutOutlined />,
+            onClick: () => history.push('/auth/logout'),
+            label: 'Logout',
+            disabled: logoutFetching,
+        }, 50]);
+    }
 
     menuItems.push(...plugins
         .map(({ component, weight }): typeof menuItems[0] => [

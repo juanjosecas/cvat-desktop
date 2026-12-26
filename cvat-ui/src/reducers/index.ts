@@ -357,6 +357,7 @@ export interface BulkActionsState {
 export enum SupportedPlugins {
     ANALYTICS = 'ANALYTICS',
     WHATS_NEW = 'WHATS_NEW',
+    SINGLE_USER = 'SINGLE_USER',
 }
 
 export type PluginsList = {
