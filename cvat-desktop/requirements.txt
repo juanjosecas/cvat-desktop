@@ -1,0 +1,2 @@
+# Provides the Redis server binary
+redislite==6.2.912183

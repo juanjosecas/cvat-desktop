@@ -1,0 +1,14 @@
+{
+  "name": "cvat-desktop",
+  "version": "0.1.0",
+  "description": "Desktop shell for CVAT",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}
