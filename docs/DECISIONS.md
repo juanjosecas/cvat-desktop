@@ -47,3 +47,21 @@ with default UI settings.
 
 The desktop is an additional settings module and app. Shared code changes are small and default to
 the server behavior, so upstream changes can still be merged.
+
+## 7. Templates are stored in the UI
+
+An annotation template only changes defaults of the interface, so it does not need a database migration.
+A project without a stored template, for example a restored backup, uses *Custom*,
+and the template can be changed in the project browser.
+
+## 8. LibreYOLO is optional and has no service
+
+The `LAMBDA_GATEWAY_CLASS` setting selects the source of functions for the existing automatic annotation API
+and UI. The desktop gateway runs LibreYOLO in the backend process that handles the request.
+It is not in `requirements.txt`, because it needs PyTorch (about 800 MB installed, CPU version).
+Class names are read in a separate process and cached, so listing the models does not load PyTorch.
+
+## 9. No retries of failed local imports and exports
+
+The server repeats failed imports after 10, 20 and 30 seconds, and exports after 60 seconds, up to 5 times.
+On the desktop this only delayed the message about an invalid file.

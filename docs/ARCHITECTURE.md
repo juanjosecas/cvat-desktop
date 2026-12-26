@@ -35,9 +35,23 @@ On Linux, the kernel stops the child processes if the supervisor is killed.
 | Traefik, smokescreen | Not needed on the loopback interface                          |
 | rqscheduler (cron)   | Periodic jobs are queued at every start                       |
 | ClickHouse, Vector, Grafana | Removed. Event export and analytics are unavailable    |
-| Nuclio               | Not replaced yet. Automatic annotation is unavailable         |
+| Nuclio               | Optional. LibreYOLO models run in the backend processes       |
+
+## Simplified workflow
+
+`cvat-ui/src/components/desktop` contains the pages, available when the `SINGLE_USER` flag is set.
+They call the existing project, task and import actions, there are no additional REST endpoints.
+
+- `dataset-actions.ts` creates a project with one task for all images and one task per video, because
+  CVAT does not support tasks with mixed media. Failure or cancellation removes everything created.
+- `presets.ts` defines the annotation templates. The template of a project and the interface mode
+  are stored in the browser storage.
+- The annotation page and the export dialog read the template to choose the default tool,
+  the order of the tools and the recommended formats.
+
+`cvat.apps.desktop.libreyolo_gateway` adds local models to the existing lambda function API.
 
 ## Data directory
 
 Default: `~/.local/share/cvat-desktop`. Contains `db.sqlite3`, `data/` (media and caches),
-`redis/` (queue state), `keys/`, `logs/`, and `run/` (lock and socket).
+`redis/` (queue state), `models/` (LibreYOLO weights), `keys/`, `logs/`, and `run/` (lock and socket).

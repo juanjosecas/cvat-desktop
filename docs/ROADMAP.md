@@ -3,7 +3,9 @@
 1. **Desktop runtime** (done). One command opens a window. Images and videos can be annotated offline.
    No processes remain after closing.
 2. **Single-user UI** (done). Organization, account, webhook and assignee controls are hidden,
-   and the Models page when there are no models. Remote requests are blocked. The backend log is saved.
+   Remote requests are blocked. The backend log is saved.
+   **Simplified workflow** (done). Home page, quick annotation, project wizard with templates, project browser.
+   The original interface stays available as *Advanced CVAT*.
 3. **Local files**. Open files and folders through native dialogs without copying them, based on the
    existing share mechanism. *Accepted when* a folder of images and a video can be annotated in place,
    and missing files are reported.
@@ -15,5 +17,6 @@
    ones, starting with scientific imaging. *Accepted when* every row of `FORMATS.md` states its test.
 7. **Import/export manager and CLI**. Preview, class mapping, loss reports, strict mode, headless conversion.
 8. **Portable project format**. Versioned directory and archive formats.
-9. **Local inference**. Optional replacement for Nuclio functions.
+9. **Local inference**. LibreYOLO detection, instance segmentation and classification models are supported.
+   Left: pose and oriented boxes, interactive segmentation, trackers, installation from the UI.
 10. **Windows**. Needs replacements for `fork`-based RQ workers, `prctl`, `flock`, Unix sockets and the Redis binary.
