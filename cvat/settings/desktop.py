@@ -94,6 +94,11 @@ for _queue_settings in RQ_QUEUES.values():
         del _queue_settings[_key]
     _queue_settings.update(REDIS_INMEM_SETTINGS)
 
+# All resources are local, so a failure is caused by the data and repeats on every attempt.
+# Retries would only delay the error message.
+EXPORT_JOB_RETRY_INTERVALS = []
+IMPORT_JOB_RETRY_INTERVALS = []
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
