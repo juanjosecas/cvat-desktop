@@ -107,7 +107,7 @@ export default class LabelsEditor extends React.PureComponent<LabelsEditorProps,
         return this.handleSubmit(savedLabels, unsavedLabels);
     };
 
-    private handleCreate = (label: LabelOptColor): void => {
+    private handleCreate = (...labels: LabelOptColor[]): void => {
         const { unsavedLabels, savedLabels, submitting } = this.state;
         if (submitting) {
             return;
@@ -115,10 +115,7 @@ export default class LabelsEditor extends React.PureComponent<LabelsEditorProps,
 
         const newUnsavedLabels = [
             ...unsavedLabels,
-            {
-                ...label,
-                id: idGenerator(),
-            },
+            ...labels.map((label) => ({ ...label, id: idGenerator() })),
         ];
 
         this.setState({ unsavedLabels: newUnsavedLabels });

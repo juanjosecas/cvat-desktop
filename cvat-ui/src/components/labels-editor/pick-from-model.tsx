@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Button from 'antd/lib/button';
 import Empty from 'antd/lib/empty';
+import Popconfirm from 'antd/lib/popconfirm';
 import Select from 'antd/lib/select';
 import Text from 'antd/lib/typography';
 import { PlusCircleOutlined } from '@ant-design/icons';
@@ -16,7 +17,7 @@ import { LabelOptColor } from './common';
 
 interface Props {
     labelNames: string[];
-    onCreate: (label: LabelOptColor) => void;
+    onCreate: (...labels: LabelOptColor[]) => void;
     onCancel: () => void;
 }
 
@@ -29,11 +30,39 @@ function compareProps(prevProps: Props, nextProps: Props): boolean {
     );
 }
 
+function generateLabel(label: MLModel['labels'][number]): LabelOptColor {
+    const generatedLabel: LabelOptColor = {
+        name: label.name,
+        type: label.type,
+        attributes: label.attributes.map((attr) => ({
+            ...attr,
+            mutable: false,
+            default_value: attr.values[0],
+        })),
+    };
+
+    if (generatedLabel.type === LabelType.SKELETON && label.sublabels && label.svg) {
+        generatedLabel.sublabels = label.sublabels.map((sublabel) => ({
+            name: sublabel.name,
+            type: sublabel.type,
+            attributes: sublabel.attributes.map((attr) => ({
+                ...attr,
+                mutable: false,
+                default_value: attr.values[0],
+            })),
+        }));
+        generatedLabel.svg = label.svg;
+    }
+
+    return generatedLabel;
+}
+
 function PickFromModelComponent(props: Props): JSX.Element {
     const { onCreate, onCancel, labelNames } = props;
     const [selectedModel, setSelectedModel] = useState<MLModel | null>(null);
     const models = useSelector((state: CombinedState) => state.models.detectors);
     const labels = selectedModel?.labels || [];
+    const newLabels = labels.filter((label) => !labelNames.includes(label.name));
 
     return (
         <div className='cvat-label-constructor-pick-from-model'>
@@ -75,36 +104,23 @@ function PickFromModelComponent(props: Props): JSX.Element {
                 { !!selectedModel && !labels.length && (
                     <Empty description='Labels not found in the specified model' />
                 )}
+                {newLabels.length > 1 && (
+                    <Popconfirm
+                        title={`Add ${newLabels.length} labels of this model?`}
+                        onConfirm={() => onCreate(...newLabels.map(generateLabel))}
+                    >
+                        <Button type='primary' className='cvat-label-constructor-pick-all-labels'>
+                            Add all
+                        </Button>
+                    </Popconfirm>
+                )}
                 {labels.map((label) => (
                     <Button
                         key={label.name}
                         disabled={labelNames.includes(label.name)}
                         onClick={() => {
                             if (!labelNames.includes(label.name)) {
-                                const generatedLabel: LabelOptColor = {
-                                    name: label.name,
-                                    type: label.type,
-                                    attributes: label.attributes.map((attr) => ({
-                                        ...attr,
-                                        mutable: false,
-                                        default_value: attr.values[0],
-                                    })),
-                                };
-
-                                if (generatedLabel.type === LabelType.SKELETON && label.sublabels && label.svg) {
-                                    generatedLabel.sublabels = label.sublabels.map((sublabel) => ({
-                                        name: sublabel.name,
-                                        type: sublabel.type,
-                                        attributes: sublabel.attributes.map((attr) => ({
-                                            ...attr,
-                                            mutable: false,
-                                            default_value: attr.values[0],
-                                        })),
-                                    }));
-                                    generatedLabel.svg = label.svg;
-                                }
-
-                                onCreate(generatedLabel);
+                                onCreate(generateLabel(label));
                             }
                         }}
                     >

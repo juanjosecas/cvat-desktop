@@ -13,7 +13,7 @@ import PickFromModelComponent from './pick-from-model';
 interface Props {
     labelNames: string[];
     creatorType: 'basic' | 'skeleton' | 'model';
-    onCreate: (label: LabelOptColor) => void;
+    onCreate: (...labels: LabelOptColor[]) => void;
     onCancel: () => void;
     showLabelType?: boolean;
 }
