@@ -6,6 +6,7 @@
 import { ActionUnion, createAction, ThunkAction } from 'utils/redux';
 import { PluginsList, SupportedPlugins } from 'reducers';
 import { getCore } from 'cvat-core-wrapper';
+import config from 'config';
 import React from 'react';
 
 const core = getCore();
@@ -67,6 +68,9 @@ export const getPluginsAsync = (): ThunkAction => async (dispatch): Promise<void
     dispatch(pluginActions.checkPlugins());
     try {
         const installedApps = await core.server.installedApps();
+        if (installedApps[SupportedPlugins.SINGLE_USER]) {
+            core.config.requestsStatusDelay = config.SINGLE_USER_REQUESTS_STATUS_DELAY;
+        }
         dispatch(pluginActions.checkPluginsSuccess({
             [SupportedPlugins.ANALYTICS]: installedApps[SupportedPlugins.ANALYTICS] ?? false,
             [SupportedPlugins.WHATS_NEW]: installedApps[SupportedPlugins.WHATS_NEW] ?? false,

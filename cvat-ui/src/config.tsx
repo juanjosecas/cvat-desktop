@@ -92,6 +92,7 @@ const DEFAULT_GOOGLE_CLOUD_STORAGE_LOCATIONS: string[][] = [
 ];
 
 const MAXIMUM_NOTIFICATION_MESSAGE_LENGTH = 600; // all above will be sent to console
+const SINGLE_USER_REQUESTS_STATUS_DELAY = 500; // ms, the server is local and serves only this client
 const HEALTH_CHECK_RETRIES = 10;
 const HEALTH_CHECK_PERIOD = 3000; // ms
 const HEALTH_CHECK_REQUEST_TIMEOUT = 15000; // ms
@@ -185,4 +186,5 @@ export default {
     BLACKLISTED_GO_BACK_PATHS,
     PAID_PLACEHOLDER_CONFIG,
     MAXIMUM_NOTIFICATION_MESSAGE_LENGTH,
+    SINGLE_USER_REQUESTS_STATUS_DELAY,
 };
