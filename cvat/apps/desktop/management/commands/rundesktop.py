@@ -31,6 +31,7 @@ _REDIS_START_TIMEOUT = 30
 _SUPERVISION_INTERVAL = 1
 _WORKER_GRACE_PERIOD = 2
 _STOP_TIMEOUT = 10
+_REQUESTS_GRACE_PERIOD = 5
 
 # https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html
 _PR_SET_PDEATHSIG = 1
@@ -158,7 +159,13 @@ class Command(BaseCommand):
         server_socket = self._bind(preferred_port)
         port = server_socket.getsockname()[1]
         server = uvicorn.Server(
-            uvicorn.Config("cvat.asgi:application", log_config=None, lifespan="off")
+            uvicorn.Config(
+                "cvat.asgi:application",
+                log_config=None,
+                lifespan="off",
+                # a client that does not read its response would block the shutdown forever
+                timeout_graceful_shutdown=_REQUESTS_GRACE_PERIOD,
+            )
         )
 
         def request_exit(*_) -> None:
