@@ -1317,7 +1317,11 @@ export class Task extends Session {
             remoteFiles?: string[];
             labels?: Label[];
         },
-        options?: { updateStatusCallback?: (updateData: Request | UpdateStatusData) => void },
+        options?: {
+            updateStatusCallback?: (updateData: Request | UpdateStatusData) => void;
+            /** Cancels creation of a new task and removes everything created for it on the server */
+            signal?: AbortSignal;
+        },
     ): Promise<Task> {
         const result = await PluginRegistry.apiWrapper.call(this, Task.prototype.save, fields, options);
         return result;

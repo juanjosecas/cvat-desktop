@@ -955,20 +955,49 @@ export function implementTask(Task: typeof TaskClass): typeof TaskClass {
                 ...(fields?.validation_params ? { validation_params: fields.validation_params } : {}),
             };
 
+            const signal = options?.signal;
             const { taskID, rqID } = await serverProxy.tasks.create(
                 taskSpec,
                 taskDataSpec,
                 options?.updateStatusCallback || (() => {}),
+                signal,
+            );
+            const deleteTask = (): Promise<void> => (
+                serverProxy.tasks.delete(taskID, config.organization.organizationSlug || null)
             );
 
-            await requestsManager.listen(rqID, {
+            const processing = requestsManager.listen(rqID, {
                 callback: (request: Request) => {
-                    options?.updateStatusCallback(request);
+                    if (signal?.aborted) {
+                        return;
+                    }
+                    options?.updateStatusCallback?.(request);
                     if (request.status === RQStatus.FAILED) {
-                        serverProxy.tasks.delete(taskID, config.organization.organizationSlug || null);
+                        deleteTask();
                     }
                 },
             });
+
+            if (signal) {
+                const aborted = new Promise<never>((_, reject) => {
+                    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+                });
+
+                try {
+                    signal.throwIfAborted();
+                    await Promise.race([processing, aborted]);
+                } catch (error) {
+                    if (signal.aborted) {
+                        // The server refuses to cancel a request that has already started.
+                        // Such a request fails by itself when its task does not exist anymore.
+                        await requestsManager.cancel(rqID).catch(() => {});
+                        await deleteTask();
+                    }
+                    throw error;
+                }
+            } else {
+                await processing;
+            }
 
             const [task] = await serverProxy.tasks.get({ id: taskID });
             const labels = await serverProxy.labels.get({ task_id: task.id });

@@ -133,7 +133,7 @@ function fetchAll<T extends { id: number | string }>(url, filter = {}): Promise<
 
 async function chunkUpload(file: File, uploadConfig): Promise<{ uploadSentSize: number; filename: string }> {
     const {
-        endpoint, chunkSize, totalSize, onUpdate, metadata, totalSentSize,
+        endpoint, chunkSize, totalSize, onUpdate, metadata, totalSentSize, signal,
     } = uploadConfig;
     const uploadResult = { uploadSentSize: 0, filename: file.name };
     return new Promise((resolve, reject) => {
@@ -181,6 +181,10 @@ async function chunkUpload(file: File, uploadConfig): Promise<{ uploadSentSize: 
                 });
             },
         });
+        signal?.addEventListener('abort', () => {
+            upload.abort();
+            reject(signal.reason);
+        }, { once: true });
         upload.start();
     });
 }
@@ -1315,6 +1319,7 @@ async function createTask(
     taskSpec: Partial<SerializedTask>,
     taskDataSpec: any,
     onUpdate: (updateData: UpdateStatusData) => void,
+    signal?: AbortSignal,
 ): Promise<{ taskID: number, rqID: string }> {
     const { backendAPI, origin } = config;
     // keep current default params to 'freeze" them during this request
@@ -1395,6 +1400,7 @@ async function createTask(
             });
             await Axios.post(`${backendAPI}/tasks/${taskId}/data`, taskData, {
                 ...params,
+                signal,
                 headers: { 'Upload-Multiple': true },
             });
             for (let i = 0; i < fileBulks[currentChunkNumber].files.length; i++) {
@@ -1407,10 +1413,12 @@ async function createTask(
 
     let rqID = null;
     try {
+        signal?.throwIfAborted();
         await Axios.post(`${backendAPI}/tasks/${response.data.id}/data`,
             {},
             {
                 ...params,
+                signal,
                 headers: { 'Upload-Start': true },
             });
         const uploadConfig = {
@@ -1425,8 +1433,10 @@ async function createTask(
             chunkSize,
             totalSize,
             totalSentSize,
+            signal,
         };
         for (const file of chunkFiles) {
+            signal?.throwIfAborted();
             const { uploadSentSize } = await chunkUpload(file, uploadConfig);
             uploadConfig.totalSentSize += uploadSentSize;
         }
@@ -1437,6 +1447,7 @@ async function createTask(
             taskDataSpec,
             {
                 ...params,
+                signal,
                 headers: { 'Upload-Finish': true },
             });
         rqID = dataResponse.data.rq_id;
@@ -1446,6 +1457,7 @@ async function createTask(
         } catch (_) {
             // ignore
         }
+        signal?.throwIfAborted();
         throw generateError(errorData);
     }
 

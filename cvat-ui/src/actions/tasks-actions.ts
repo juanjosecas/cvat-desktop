@@ -215,9 +215,12 @@ export function updateTaskInState(task: Task): AnyAction {
     return action;
 }
 
-export function createTaskAsync(data: any, onProgress?: (status: string) => void):
-ThunkAction {
-    return async (dispatch): Promise<any> => {
+export function createTaskAsync(
+    data: any,
+    onProgress?: (status: string, progress?: number) => void,
+    signal?: AbortSignal,
+): ThunkAction<Promise<Task>> {
+    return async (dispatch, getState): Promise<Task> => {
         const description: any = {
             name: data.basic.name,
             labels: data.labels,
@@ -305,7 +308,8 @@ ThunkAction {
                     if (!message) {
                         if ([RQStatus.QUEUED, RQStatus.STARTED].includes(status)) {
                             message = 'CVAT queued the task to import';
-                            helperMessage = 'You may close the window.';
+                            // the desktop application stops processing when its window is closed
+                            helperMessage = getState().plugins.list.SINGLE_USER ? '' : 'You may close the window.';
                         } else if (status === RQStatus.FAILED) {
                             message = 'Images processing failed';
                         } else if (status === RQStatus.FINISHED) {
@@ -314,16 +318,22 @@ ThunkAction {
                             message = 'Unknown status received';
                         }
                     }
-                    onProgress?.(`${message}${progress ? ` ${Math.floor(progress * 100)}%` : ''}. ${helperMessage}`);
+                    onProgress?.(
+                        `${message}${progress ? ` ${Math.floor(progress * 100)}%` : ''}. ${helperMessage}`,
+                        progress,
+                    );
                     if (updateData instanceof Request) updateRequestProgress(updateData, dispatch);
                 },
+                signal,
             });
 
             dispatch(updateTaskInState(savedTask));
             dispatch(getTaskPreviewAsync(savedTask));
             return savedTask;
         } catch (error) {
-            dispatch(createTaskFailed(error));
+            if (!signal?.aborted) {
+                dispatch(createTaskFailed(error));
+            }
             throw error;
         }
     };
