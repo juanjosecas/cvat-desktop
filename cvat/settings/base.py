@@ -429,6 +429,8 @@ NUCLIO = {
 
 assert NUCLIO["INVOKE_METHOD"] in {"dashboard", "direct"}
 
+LAMBDA_GATEWAY_CLASS = "cvat.apps.lambda_manager.views.LambdaGateway"
+
 RQ_SHOW_ADMIN_LINK = True
 RQ_EXCEPTION_HANDLERS = [
     "cvat.apps.engine.views.rq_exception_handler",

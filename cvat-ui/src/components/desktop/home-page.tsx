@@ -25,7 +25,6 @@ interface HomeAction {
     title: string;
     description: string;
     icon: JSX.Element;
-    disabled?: boolean;
     onClick: () => void;
 }
 
@@ -53,7 +52,6 @@ function HomePage(): JSX.Element {
         title: 'Models',
         description: modelsCount ? `Available models: ${modelsCount}` : 'No models are installed',
         icon: <RobotOutlined />,
-        disabled: !modelsCount,
         onClick: () => history.push('/models'),
     }, {
         title: 'Settings',
@@ -87,11 +85,11 @@ function HomePage(): JSX.Element {
             </div>
             <div className='cvat-desktop-home-actions'>
                 {actions.map(({
-                    title, description, icon, disabled, onClick,
+                    title, description, icon, onClick,
                 }) => (
-                    <Button key={title} disabled={disabled} onClick={onClick} icon={icon}>
+                    <Button key={title} onClick={onClick} icon={icon}>
                         <span>
-                            <Text strong disabled={disabled}>{title}</Text>
+                            <Text strong>{title}</Text>
                             <Text type='secondary'>{description}</Text>
                         </span>
                     </Button>

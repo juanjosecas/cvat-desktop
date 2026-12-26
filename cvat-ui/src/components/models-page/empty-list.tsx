@@ -4,11 +4,13 @@
 // SPDX-License-Identifier: MIT
 
 import React from 'react';
+import { useSelector } from 'react-redux';
 import Text from 'antd/lib/typography/Text';
 import { Row, Col } from 'antd/lib/grid';
 import Empty from 'antd/lib/empty';
 
 import config from 'config';
+import { CombinedState } from 'reducers';
 
 interface Props {
     notFound?: boolean;
@@ -16,6 +18,7 @@ interface Props {
 
 export default function EmptyListComponent(props: Readonly<Props>): JSX.Element {
     const { notFound = false } = props;
+    const isSingleUser = useSelector((state: CombinedState) => state.plugins.list.SINGLE_USER);
 
     return (
         <div className='cvat-empty-models-list'>
@@ -36,8 +39,17 @@ export default function EmptyListComponent(props: Readonly<Props>): JSX.Element 
                             </Row>
                             <Row justify='center' align='middle'>
                                 <Col>
-                                    <Text type='secondary'>deploy a model with </Text>
-                                    <a href={`${config.NUCLIO_GUIDE}`}>nuclio</a>
+                                    {isSingleUser ? (
+                                        <Text type='secondary'>
+                                            install LibreYOLO and copy its weights to the models folder,
+                                            as described in cvat-desktop/README.md
+                                        </Text>
+                                    ) : (
+                                        <>
+                                            <Text type='secondary'>deploy a model with </Text>
+                                            <a href={`${config.NUCLIO_GUIDE}`}>nuclio</a>
+                                        </>
+                                    )}
                                 </Col>
                             </Row>
                         </div>

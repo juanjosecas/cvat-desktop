@@ -79,6 +79,11 @@ DATABASES = {
     },
 }
 
+# LibreYOLO weights (*.pt) from this directory are offered for automatic annotation
+DESKTOP_MODELS_ROOT = BASE_DIR / "models"
+DESKTOP_MODELS_ROOT.mkdir(mode=0o700, exist_ok=True)
+LAMBDA_GATEWAY_CLASS = "cvat.apps.desktop.libreyolo_gateway.DesktopLambdaGateway"
+
 RUNTIME_ROOT = BASE_DIR / "run"
 RUNTIME_ROOT.mkdir(mode=0o700, exist_ok=True)
 REDIS_ROOT = BASE_DIR / "redis"

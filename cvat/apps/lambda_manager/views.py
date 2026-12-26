@@ -24,6 +24,7 @@ import rq
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.signing import BadSignature, TimestampSigner
+from django.utils.module_loading import import_string
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -159,6 +160,10 @@ class LambdaGateway:
             response = reply.json()
 
         return response
+
+
+def get_lambda_gateway() -> LambdaGateway:
+    return import_string(settings.LAMBDA_GATEWAY_CLASS)()
 
 
 class InvalidFunctionMetadataError(Exception):
@@ -1351,13 +1356,13 @@ class FunctionViewSet(viewsets.ViewSet):
 
     @return_response()
     def list(self, request):
-        gateway = LambdaGateway()
+        gateway = get_lambda_gateway()
         return [f.to_dict() for f in gateway.list()]
 
     @return_response()
     def retrieve(self, request, func_id):
         self.check_object_permissions(request, func_id)
-        gateway = LambdaGateway()
+        gateway = get_lambda_gateway()
         return gateway.get(func_id).to_dict()
 
     @extend_schema(
@@ -1402,7 +1407,7 @@ class FunctionViewSet(viewsets.ViewSet):
         if db_task.media_type == MediaType.AUDIO:
             raise serializers.ValidationError("Auto-annotation is not available in audio tasks")
 
-        gateway = LambdaGateway()
+        gateway = get_lambda_gateway()
         lambda_func = gateway.get(func_id)
 
         converter = None
@@ -1534,7 +1539,7 @@ class RequestViewSet(viewsets.ViewSet):
         if db_task.media_type == MediaType.AUDIO:
             raise serializers.ValidationError("Auto-annotation is not available in audio tasks")
 
-        gateway = LambdaGateway()
+        gateway = get_lambda_gateway()
         queue = LambdaQueue()
         lambda_func = gateway.get(function)
         if roi is not None and lambda_func.kind != FunctionKind.DETECTOR:
