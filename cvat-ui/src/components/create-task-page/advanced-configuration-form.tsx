@@ -148,6 +148,8 @@ interface Props {
     sourceStorageLocation: StorageLocation;
     targetStorageLocation: StorageLocation;
     visibleSections?: readonly AdvancedConfigurationSection[];
+    /** Replaces the usual initial values of the fields */
+    defaultValues?: Partial<AdvancedConfiguration>;
 }
 
 function validateURL(_: RuleObject, value: string): Promise<void> {
@@ -523,7 +525,9 @@ class AdvancedConfigurationForm extends React.PureComponent<Props> {
     }
 
     public render(): JSX.Element {
-        const { activeFileManagerTab, visibleSections = CV_ADVANCED_CONFIGURATION_SECTIONS } = this.props;
+        const {
+            activeFileManagerTab, defaultValues, visibleSections = CV_ADVANCED_CONFIGURATION_SECTIONS,
+        } = this.props;
         const hasSorting = this.hasSection(AdvancedConfigurationSection.SORTING);
         const hasCopyData = this.hasSection(AdvancedConfigurationSection.COPY_DATA);
         const hasChunking = this.hasSection(AdvancedConfigurationSection.CHUNKING);
@@ -535,7 +539,11 @@ class AdvancedConfigurationForm extends React.PureComponent<Props> {
         const hasStorage = this.hasSection(AdvancedConfigurationSection.STORAGE);
 
         return (
-            <Form initialValues={getAdvancedConfigurationInitialValues(visibleSections)} ref={this.formRef} layout='vertical'>
+            <Form
+                initialValues={{ ...getAdvancedConfigurationInitialValues(visibleSections), ...defaultValues }}
+                ref={this.formRef}
+                layout='vertical'
+            >
                 {hasSorting && (
                     <Row>
                         <Col>{this.renderSortingMethodRadio()}</Col>
