@@ -14,6 +14,7 @@ import LabelsEditor from 'components/labels-editor/labels-editor';
 import BugTrackerEditor from 'components/task-page/bug-tracker-editor';
 import UserSelector from 'components/task-page/user-selector';
 import MdGuideControl from 'components/md-guide/md-guide-control';
+import MultiUserOnly from 'components/common/multi-user-only';
 import { CombinedState } from 'reducers';
 import { usePlugins } from 'utils/hooks';
 
@@ -74,16 +75,18 @@ export default function DetailsComponent(props: DetailsComponentProps): JSX.Elem
                         }}
                     />
                 </Col>
-                <Col>
-                    <Text type='secondary'>Assigned to</Text>
-                    <UserSelector
-                        value={project.assignee}
-                        onSelect={(user) => {
-                            project.assignee = user;
-                            onUpdateProject(project);
-                        }}
-                    />
-                </Col>
+                <MultiUserOnly>
+                    <Col>
+                        <Text type='secondary'>Assigned to</Text>
+                        <UserSelector
+                            value={project.assignee}
+                            onSelect={(user) => {
+                                project.assignee = user;
+                                onUpdateProject(project);
+                            }}
+                        />
+                    </Col>
+                </MultiUserOnly>
             </Row>
             <LabelsEditor
                 labels={project.labels.map((label) => label.toJSON())}

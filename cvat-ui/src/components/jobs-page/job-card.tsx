@@ -38,6 +38,7 @@ function JobCardComponent(props: Readonly<Props>): JSX.Element {
         job, selected, onClick, onApplyFilter,
     } = props;
 
+    const isSingleUser = useSelector((state: CombinedState) => state.plugins.list.SINGLE_USER);
     const deletes = useSelector((state: CombinedState) => state.jobs.activities.deletes);
     const deleted = job.id in deletes ? deletes[job.id] === true : false;
 
@@ -96,7 +97,7 @@ function JobCardComponent(props: Readonly<Props>): JSX.Element {
             )}
             descriptions={[
                 { label: 'Frames', value: job.stopFrame - job.startFrame + 1 },
-                {
+                ...(isSingleUser ? [] : [{
                     label: 'Assignee',
                     value: (
                         <Text
@@ -106,7 +107,7 @@ function JobCardComponent(props: Readonly<Props>): JSX.Element {
                             {assigneeName}
                         </Text>
                     ),
-                },
+                }]),
             ]}
             menu={(
                 <Button

@@ -58,6 +58,7 @@ interface StateToProps {
     isAnalyticsPluginActive: boolean;
     whatsNewEnabled: boolean;
     isSingleUser: boolean;
+    isModelsPageAvailable: boolean;
     organizationFetching: boolean;
     currentOrganization: any | null;
     organizationsList: Organization[];
@@ -99,6 +100,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
             showChangePasswordDialog: changePasswordDialogShown,
         },
         plugins: { list },
+        models: { totalCount: modelsCount },
         about,
         shortcuts: { normalizedKeyMap, keyMap, visibleShortcutsHelp: shortcutsModalVisible },
         settings: { showDialog: settingsModalVisible },
@@ -126,6 +128,8 @@ function mapStateToProps(state: CombinedState): StateToProps {
         isAnalyticsPluginActive: list.ANALYTICS,
         whatsNewEnabled: list.WHATS_NEW,
         isSingleUser: list.SINGLE_USER,
+        // Without models, the page describes how to install a separate server
+        isModelsPageAvailable: !list.SINGLE_USER || modelsCount > 0,
         organizationFetching,
         currentOrganization,
         organizationsList,
@@ -168,6 +172,7 @@ function HeaderComponent(props: Props): JSX.Element {
         switchSettingsShortcut,
         isAnalyticsPluginActive,
         isSingleUser,
+        isModelsPageAvailable,
         organizationFetching,
         currentOrganization,
         organizationsList,
@@ -476,18 +481,20 @@ function HeaderComponent(props: Props): JSX.Element {
                 >
                     Requests
                 </Button>
-                <Button
-                    className={getButtonClassName('models')}
-                    type='link'
-                    value='models'
-                    href='/models'
-                    onClick={(event: React.MouseEvent): void => {
-                        event.preventDefault();
-                        history.push('/models');
-                    }}
-                >
-                    Models
-                </Button>
+                {isModelsPageAvailable ? (
+                    <Button
+                        className={getButtonClassName('models')}
+                        type='link'
+                        value='models'
+                        href='/models'
+                        onClick={(event: React.MouseEvent): void => {
+                            event.preventDefault();
+                            history.push('/models');
+                        }}
+                    >
+                        Models
+                    </Button>
+                ) : null}
                 {isAnalyticsPluginActive && user.hasAnalyticsAccess ? (
                     <Button
                         className={getButtonClassName('analytics', false)}

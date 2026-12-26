@@ -28,6 +28,7 @@ interface MenuItemsData {
     startEditField: (key: string) => void;
     jobsToAct: Job[];
     isExportAnnotationsDisabled: boolean;
+    isSingleUser: boolean;
 }
 
 enum MenuKeys {
@@ -70,6 +71,7 @@ export default function JobActionsItems(
         onGoToParent,
         onGoToReplicas,
         isExportAnnotationsDisabled,
+        isSingleUser,
     } = menuItemsData;
 
     const isBulkMode = jobsToAct.length > 1;
@@ -175,12 +177,14 @@ export default function JobActionsItems(
         }, 75]);
     }
 
-    menuItems.push([{
-        key: MenuKeys.EDIT_ASSIGNEE,
-        onClick: () => startEditField('assignee'),
-        label: <CVATMenuEditLabel>{withCount('Assignee', MenuKeys.EDIT_ASSIGNEE)}</CVATMenuEditLabel>,
-        disabled: isDisabled(MenuKeys.EDIT_ASSIGNEE),
-    }, 80]);
+    if (!isSingleUser) {
+        menuItems.push([{
+            key: MenuKeys.EDIT_ASSIGNEE,
+            onClick: () => startEditField('assignee'),
+            label: <CVATMenuEditLabel>{withCount('Assignee', MenuKeys.EDIT_ASSIGNEE)}</CVATMenuEditLabel>,
+            disabled: isDisabled(MenuKeys.EDIT_ASSIGNEE),
+        }, 80]);
+    }
 
     if (onDistributeJobs) {
         menuItems.push([{

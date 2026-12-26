@@ -55,6 +55,7 @@ function JobActionsComponent(
         allJobs: state.jobs.current,
         currentOrganization: state.organizations.current,
     }), shallowEqual);
+    const isSingleUser = useSelector((state: CombinedState) => state.plugins.list.SINGLE_USER);
     const isBulkMode = selectedIds.length > 1;
 
     let jobsToAct: Job[] = [jobInstance];
@@ -245,6 +246,7 @@ function JobActionsComponent(
             onGoToReplicas: jobInstance.replicasCount > 0 ? onGoToReplicas : null,
             jobsToAct,
             isExportAnnotationsDisabled,
+            isSingleUser,
         }, props);
     }
 

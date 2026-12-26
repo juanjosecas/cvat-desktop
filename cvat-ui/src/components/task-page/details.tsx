@@ -17,6 +17,7 @@ import {
 import AutomaticAnnotationProgress from 'components/tasks-page/automatic-annotation-progress';
 import MdGuideControl from 'components/md-guide/md-guide-control';
 import Preview from 'components/common/preview';
+import MultiUserOnly from 'components/common/multi-user-only';
 import { cancelInferenceAsync } from 'actions/models-actions';
 import { CombinedState, ActiveInference } from 'reducers';
 import { usePlugins } from 'utils/hooks';
@@ -176,10 +177,12 @@ class DetailsComponent extends React.PureComponent<Props, State> {
                             </div>
                         )}
                     </Col>
-                    <Col>
-                        <Text type='secondary'>Assigned to</Text>
-                        {assigneeSelect}
-                    </Col>
+                    <MultiUserOnly>
+                        <Col>
+                            <Text type='secondary'>Assigned to</Text>
+                            {assigneeSelect}
+                        </Col>
+                    </MultiUserOnly>
                 </Row>
                 <Row justify='end' className='cvat-task-details-cloud-storage'>
                     <CloudStorageEditor

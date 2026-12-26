@@ -29,6 +29,7 @@ import CVATTooltip from 'components/common/cvat-tooltip';
 import { CombinedState } from 'reducers';
 import CVATTag, { TagType } from 'components/common/cvat-tag';
 import JobActionsComponent from 'components/jobs-page/actions-menu';
+import MultiUserOnly from 'components/common/multi-user-only';
 import { JobStageSelector, JobStateSelector } from './job-selectors';
 
 function formatDate(value: Dayjs): string {
@@ -196,19 +197,21 @@ function JobItem(props: Readonly<Props>): JSX.Element {
                     <Row className='cvat-job-item-selects' justify='space-between'>
                         <Col>
                             <Row>
-                                <Col className='cvat-job-item-select'>
-                                    <Row>
-                                        <Text>Assignee:</Text>
-                                    </Row>
-                                    <UserSelector
-                                        className='cvat-job-assignee-selector'
-                                        value={job.assignee}
-                                        onSelect={(user: User | null): void => {
-                                            if (job?.assignee?.id === user?.id) return;
-                                            onJobUpdate(job, { assignee: user });
-                                        }}
-                                    />
-                                </Col>
+                                <MultiUserOnly>
+                                    <Col className='cvat-job-item-select'>
+                                        <Row>
+                                            <Text>Assignee:</Text>
+                                        </Row>
+                                        <UserSelector
+                                            className='cvat-job-assignee-selector'
+                                            value={job.assignee}
+                                            onSelect={(user: User | null): void => {
+                                                if (job?.assignee?.id === user?.id) return;
+                                                onJobUpdate(job, { assignee: user });
+                                            }}
+                                        />
+                                    </Col>
+                                </MultiUserOnly>
                                 <Col className='cvat-job-item-select'>
                                     <Row justify='space-between' align='middle'>
                                         <Col>
