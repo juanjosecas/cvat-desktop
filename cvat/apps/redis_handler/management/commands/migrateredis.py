@@ -9,7 +9,7 @@ from argparse import ArgumentParser
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
-from redis import Redis
+from django_rq.queues import get_redis_connection
 
 from cvat.apps.redis_handler.migration_loader import AppliedMigration, MigrationLoader
 
@@ -27,12 +27,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options) -> None:
         call_command("checkredismigrations", stdout=self.stdout, stderr=self.stderr)
 
-        conn = Redis(
-            host=settings.REDIS_INMEM_SETTINGS["HOST"],
-            port=settings.REDIS_INMEM_SETTINGS["PORT"],
-            db=settings.REDIS_INMEM_SETTINGS["DB"],
-            password=settings.REDIS_INMEM_SETTINGS["PASSWORD"],
-        )
+        conn = get_redis_connection(settings.REDIS_INMEM_SETTINGS)
         loader = MigrationLoader(connection=conn)
 
         if options["check"]:

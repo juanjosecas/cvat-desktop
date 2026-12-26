@@ -57,7 +57,7 @@ class TestCheckRedisMigrationsCommand(TestCase):
 
 
 @patch(
-    "cvat.apps.redis_handler.management.commands.migrateredis.Redis",
+    "cvat.apps.redis_handler.management.commands.migrateredis.get_redis_connection",
     return_value=fakeredis.FakeRedis(),
 )
 class TestMigrateRedisCommand(TestCase):
