@@ -14,6 +14,7 @@ import GlobalHotKeys, { KeyMap } from 'utils/mousetrap-react';
 import { Canvas, CanvasMode } from 'cvat-canvas-wrapper';
 import { LabelType } from 'cvat-core-wrapper';
 
+import { getProjectPreset } from 'components/desktop/presets';
 import { ShortcutScope } from 'utils/enums';
 import { registerComponentShortcuts } from 'actions/shortcuts-actions';
 import { subKeyMap } from 'utils/component-subkeymap';
@@ -52,6 +53,7 @@ interface Props {
     keyMap: KeyMap;
     normalizedKeyMap: Record<string, string>;
     labels: Label[];
+    projectId: number | null;
     frameData: any;
     hasCopiedSelection: boolean;
     hasSelectedObjects: boolean;
@@ -164,6 +166,7 @@ export default function ControlsSideBarComponent(props: Props): JSX.Element {
         normalizedKeyMap,
         keyMap,
         labels,
+        projectId,
         updateActiveControl,
         rotateFrame,
         rotateActiveObjectOrFrame,
@@ -413,6 +416,104 @@ export default function ControlsSideBarComponent(props: Props): JSX.Element {
         };
     }
 
+    const controls: Partial<Record<ActiveControl, React.ReactNode>> = {
+        [ActiveControl.DRAW_RECTANGLE]: rectangleControlVisible && (
+            <ObservedDrawRectangleControl
+                key={ActiveControl.DRAW_RECTANGLE}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_RECTANGLE}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_POLYGON]: polygonControlVisible && (
+            <ObservedDrawPolygonControl
+                key={ActiveControl.DRAW_POLYGON}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_POLYGON}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_POLYLINE]: polylineControlVisible && (
+            <ObservedDrawPolylineControl
+                key={ActiveControl.DRAW_POLYLINE}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_POLYLINE}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_POINTS]: pointsControlVisible && (
+            <ObservedDrawPointsControl
+                key={ActiveControl.DRAW_POINTS}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_POINTS}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_ELLIPSE]: ellipseControlVisible && (
+            <ObservedDrawEllipseControl
+                key={ActiveControl.DRAW_ELLIPSE}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_ELLIPSE}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_CUBOID]: cuboidControlVisible && (
+            <ObservedDrawCuboidControl
+                key={ActiveControl.DRAW_CUBOID}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_CUBOID}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_MASK]: maskControlVisible && (
+            <ObservedDrawMaskControl
+                key={ActiveControl.DRAW_MASK}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_MASK}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.DRAW_SKELETON]: skeletonControlVisible && (
+            <ObservedDrawSkeletonControl
+                key={ActiveControl.DRAW_SKELETON}
+                canvasInstance={canvasInstance}
+                isDrawing={activeControl === ActiveControl.DRAW_SKELETON}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.MERGE]: (
+            <ObservedMergeControl
+                key={ActiveControl.MERGE}
+                canvasInstance={canvasInstance}
+                dynamicIconProps={dynamicMergeIconProps}
+                disabled={controlsDisabled}
+            />
+        ),
+        [ActiveControl.SPLIT]: (
+            <ObservedSplitControl
+                key={ActiveControl.SPLIT}
+                canvasInstance={canvasInstance}
+                dynamicIconProps={dynamicTrackIconProps}
+                disabled={controlsDisabled}
+            />
+        ),
+    };
+    const drawingControls = [
+        ActiveControl.DRAW_RECTANGLE,
+        ActiveControl.DRAW_POLYGON,
+        ActiveControl.DRAW_POLYLINE,
+        ActiveControl.DRAW_POINTS,
+        ActiveControl.DRAW_ELLIPSE,
+        ActiveControl.DRAW_CUBOID,
+        ActiveControl.DRAW_MASK,
+        ActiveControl.DRAW_SKELETON,
+    ];
+    const { recommendedControls } = getProjectPreset(projectId);
+    // a recommended control is rendered only once, at the top of the drawing controls
+    const renderControl = (control: ActiveControl): React.ReactNode => (
+        recommendedControls.includes(control) ? null : controls[control]
+    );
+
     return (
         <ContainerHeightContext.Provider value={containerHeight}>
             <Layout.Sider ref={containerRef} className='cvat-canvas-controls-sidebar' theme='light' width={44}>
@@ -445,78 +546,8 @@ export default function ControlsSideBarComponent(props: Props): JSX.Element {
 
                 <ObservedToolsControl />
                 <ObservedOpenCVControl />
-                {
-                    rectangleControlVisible && (
-                        <ObservedDrawRectangleControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_RECTANGLE}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    polygonControlVisible && (
-                        <ObservedDrawPolygonControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_POLYGON}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    polylineControlVisible && (
-                        <ObservedDrawPolylineControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_POLYLINE}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    pointsControlVisible && (
-                        <ObservedDrawPointsControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_POINTS}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    ellipseControlVisible && (
-                        <ObservedDrawEllipseControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_ELLIPSE}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    cuboidControlVisible && (
-                        <ObservedDrawCuboidControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_CUBOID}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    maskControlVisible && (
-                        <ObservedDrawMaskControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_MASK}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
-                {
-                    skeletonControlVisible && (
-                        <ObservedDrawSkeletonControl
-                            canvasInstance={canvasInstance}
-                            isDrawing={activeControl === ActiveControl.DRAW_SKELETON}
-                            disabled={controlsDisabled}
-                        />
-                    )
-                }
+                {recommendedControls.map((control) => controls[control])}
+                {drawingControls.map(renderControl)}
                 {
                     tagControlVisible && (
                         <ObservedSetupTagControl
@@ -530,21 +561,13 @@ export default function ControlsSideBarComponent(props: Props): JSX.Element {
 
                 <hr />
 
-                <ObservedMergeControl
-                    canvasInstance={canvasInstance}
-                    dynamicIconProps={dynamicMergeIconProps}
-                    disabled={controlsDisabled}
-                />
+                {renderControl(ActiveControl.MERGE)}
                 <ObservedGroupControl
                     canvasInstance={canvasInstance}
                     dynamicIconProps={dynamicGroupIconProps}
                     disabled={controlsDisabled}
                 />
-                <ObservedSplitControl
-                    canvasInstance={canvasInstance}
-                    dynamicIconProps={dynamicTrackIconProps}
-                    disabled={controlsDisabled}
-                />
+                {renderControl(ActiveControl.SPLIT)}
                 <ObservedJoinControl
                     updateActiveControl={updateActiveControl}
                     canvasInstance={canvasInstance}

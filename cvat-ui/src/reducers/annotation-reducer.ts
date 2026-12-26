@@ -15,6 +15,7 @@ import { Canvas3d } from 'cvat-canvas3d-wrapper';
 import {
     DimensionType, getCore, JobStage, Label, LabelType, ObjectState, ObjectType, ShapeType,
 } from 'cvat-core-wrapper';
+import { getProjectPreset } from 'components/desktop/presets';
 import { sanitizeSelectedObjectIDs } from 'utils/multi-selection';
 import {
     ActiveControl,
@@ -236,14 +237,17 @@ export default (state = defaultState, action: AnyAction): AnnotationState => {
 
             const defaultLabel = job.labels.length ? job.labels[0] : null;
             const isReview = job.stage === JobStage.VALIDATION;
+            const preset = getProjectPreset(job.projectId);
             let workspaceSelected = null;
             let activeObjectType;
             let activeShapeType = null;
             if (defaultLabel?.type === LabelType.TAG) {
                 activeObjectType = ObjectType.TAG;
             } else {
-                activeShapeType = labelShapeType(defaultLabel);
-                activeObjectType = job.mode === 'interpolation' ? ObjectType.TRACK : ObjectType.SHAPE;
+                activeShapeType = preset.shapeType && defaultLabel?.type === LabelType.ANY ?
+                    preset.shapeType : labelShapeType(defaultLabel);
+                activeObjectType = preset.objectType ??
+                    (job.mode === 'interpolation' ? ObjectType.TRACK : ObjectType.SHAPE);
             }
 
             if (job.dimension === DimensionType.DIMENSION_1D) {
@@ -252,7 +256,8 @@ export default (state = defaultState, action: AnyAction): AnnotationState => {
                 if (queryParameters.initialWorkspace !== Workspace.STANDARD3D) {
                     workspaceSelected = queryParameters.initialWorkspace;
                 }
-                workspaceSelected = workspaceSelected || (isReview ? Workspace.REVIEW : Workspace.STANDARD);
+                workspaceSelected = workspaceSelected ||
+                    (isReview ? Workspace.REVIEW : preset.workspace ?? Workspace.STANDARD);
             } else {
                 workspaceSelected = queryParameters.initialWorkspace === Workspace.REVIEW || isReview ?
                     Workspace.REVIEW : Workspace.STANDARD3D;

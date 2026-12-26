@@ -19,6 +19,7 @@ import Form from 'antd/lib/form';
 import Switch from 'antd/lib/switch';
 import Space from 'antd/lib/space';
 import Tooltip from 'antd/lib/tooltip';
+import { getProjectPreset } from 'components/desktop/presets';
 import TargetStorageField from 'components/storage/target-storage-field';
 import CVATMarkdown from 'components/common/cvat-markdown';
 import NameTemplateTooltip from 'components/common/cvat-name-template-tooltip';
@@ -286,8 +287,13 @@ function ExportDatasetModal(props: Readonly<StateToProps>): JSX.Element {
         exampleName = appendExportExtension(exampleName, exportExtension);
     }
 
+    const exportedProjectId = instance instanceof Project ? instance.id : instance?.projectId ?? null;
+    const recommendedFormats = getProjectPreset(exportedProjectId).exportFormats;
+    const isRecommended = (dumper: Dumper): boolean => recommendedFormats.includes(dumper.name);
     const sortedDumpers = dumpers.slice();
-    sortedDumpers.sort((a: Dumper, b: Dumper) => a.name.localeCompare(b.name));
+    sortedDumpers.sort((a: Dumper, b: Dumper) => (
+        Number(isRecommended(b)) - Number(isRecommended(a)) || a.name.localeCompare(b.name)
+    ));
 
     return (
         <Modal
@@ -338,6 +344,7 @@ function ExportDatasetModal(props: Readonly<StateToProps>): JSX.Element {
                                     >
                                         <DownloadOutlined />
                                         <Text>{dumper.name}</Text>
+                                        {isRecommended(dumper) && <Text type='secondary'> recommended</Text>}
                                     </Select.Option>
                                 ),
                             )}

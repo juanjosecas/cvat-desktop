@@ -29,6 +29,7 @@ interface StateToProps {
     keyMap: KeyMap;
     normalizedKeyMap: Record<string, string>;
     labels: CombinedState['annotation']['job']['labels'];
+    projectId: number | null;
     frameData: any;
     hasCopiedSelection: boolean;
     hasSelectedObjects: boolean;
@@ -54,7 +55,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
     const {
         annotation: {
             canvas: { instance: canvasInstance, activeControl },
-            job: { labels },
+            job: { labels, instance: job },
             player: {
                 frame: { data: frameData },
             },
@@ -75,6 +76,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
         canvasInstance: canvasInstance as Canvas,
         activeControl,
         labels,
+        projectId: job?.projectId ?? null,
         normalizedKeyMap,
         keyMap,
         frameData,
