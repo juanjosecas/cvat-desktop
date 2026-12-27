@@ -3,7 +3,7 @@ name: cvat-guidelines
 description: CVAT engineering guidelines for writing and reviewing code. Use before implementing a change, before reporting a change as done, and when reviewing a diff or PR in this repository.
 ---
 
-1. Read `site/content/en/docs/contributing/engineering-guidelines.md` and `AGENTS.md`
+1. Read `docs/ENGINEERING_GUIDELINES.md` and `AGENTS.md`
    in full. They are the source of truth; this skill only says how to apply them.
 
 2. When writing code:

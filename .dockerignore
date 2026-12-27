@@ -1,7 +1,6 @@
 /.git
 /.env
 /.vscode
-/.github
 /.husky
 /share
 /data
@@ -10,10 +9,7 @@
 **/node_modules
 /static
 /serverless
-/site
-/helm-chart
 /dev
-/changelog.d
 /cvat-cli
 /profiles
 **/__pycache__

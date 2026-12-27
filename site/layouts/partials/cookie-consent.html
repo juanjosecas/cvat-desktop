@@ -1,6 +1,0 @@
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;display=swap">
-<script defer src="https://d36d086moe9vmc.cloudfront.net/cookie-consent-1.0.1.js"
-  integrity="sha256-9P+C902+5V4rwhL0zX/arSRT7HR2AX/3r7+tX3fI6Bw=" crossorigin="anonymous"></script>
-{{ $analytics := resources.Get "js/cookie-consent.js" | minify | fingerprint -}}
-<script defer src="{{ $analytics.RelPermalink }}" integrity="{{ $analytics.Data.Integrity }}"
-  data-ga-tracking-id="{{ . }}"></script>

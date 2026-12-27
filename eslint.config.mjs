@@ -259,7 +259,6 @@ export default [
             'logs/**',
             'static/**',
             'templates/**',
-            'site/**',
 
             // Package-specific generated or vendored files that are still
             // matched by broad JavaScript globs.

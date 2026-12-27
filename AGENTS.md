@@ -1,7 +1,7 @@
 # Instructions for AI agents — CVAT Desktop
 
 Before writing or reviewing code, read:
-site/content/en/docs/contributing/engineering-guidelines.md
+docs/ENGINEERING_GUIDELINES.md
 
 These guidelines apply unless explicitly overridden by the
 desktop architecture requirements below.

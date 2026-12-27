@@ -24,7 +24,7 @@ the server calling REST API directly (as it done by users).
    ```shell
    sudo usermod -aG docker $USER
    ```
-1. Follow [this guide](../../site/content/en/docs/api_sdk/sdk/developer-guide.md) to prepare
+1. Follow [this guide](https://docs.cvat.ai/docs/api_sdk/sdk/developer-guide/) to prepare
    `cvat-sdk` and `cvat-cli` source code
 1. Install all necessary requirements before running REST API tests:
    ```shell
@@ -42,7 +42,7 @@ which are used by containers for the testing system.
   ```
 
   This command will automatically start all necessary docker containers.
-  See the [contributing guide](../../site/content/en/docs/contributing/running-tests.md)
+  See the [contributing guide](https://docs.cvat.ai/docs/contributing/running-tests/)
   to get more information about tests running.
 
 ## How to upgrade testing assets?

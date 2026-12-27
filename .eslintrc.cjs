@@ -17,7 +17,6 @@ module.exports = {
     ignorePatterns: [
         '.eslintrc.cjs',
         'lint-staged.config.js',
-        'site/**',
         'webpack.config.cjs',
     ],
     plugins: ['@typescript-eslint', '@stylistic', 'security', 'no-unsanitized', 'import'],
