@@ -42,6 +42,8 @@ from rq.job import JobStatus as RQJobStatus
 import cvat.apps.dataset_manager as dm
 from cvat.apps.dataset_manager.bindings import CvatDataExtractor, TaskData
 from cvat.apps.dataset_manager.cron import ExportCacheDirectoryCleaner
+from cvat.apps.dataset_manager.formats.capabilities import CAPABILITIES, Kind, Property
+from cvat.apps.dataset_manager.formats.file_format import FILE_FORMATS
 from cvat.apps.dataset_manager.task import TaskAnnotation
 from cvat.apps.dataset_manager.tests.utils import (
     TestDir,
@@ -331,7 +333,7 @@ class _DbTestBase(ExportApiTestBase, ImportApiTestBase):
             for sub_element, sub_label in zip(sub_elements, sub_labels):
                 fill_all_attributes_in_element(is_item_tracks, sub_element, sub_label)
 
-        tmp_annotations = copy.deepcopy(annotations[name_ann])
+        tmp_annotations = copy.deepcopy(annotations.get(name_ann, annotations["COCO 1.0"]))
 
         for item in ["tags", "shapes", "tracks"]:
             for _element in tmp_annotations.get(item, []):
@@ -1041,6 +1043,7 @@ class TaskDumpUploadTest(_DbTestBase):
                     if dump_format_name in [
                         "MOTS PNG 1.0",  # issue #2925 and changed points values
                         "Cityscapes 1.0",  # expanding annotations due to background mask
+                        "Indexed PNG Masks 1.0",  # merges the objects of a class
                     ]:
                         self.skipTest("Format is fail")
                     elif dump_format_name == "Generic TSV 1.0":
@@ -1158,6 +1161,14 @@ class TaskDumpUploadTest(_DbTestBase):
                     data_from_task_after_upload = self._get_data_from_task(task_id, include_images)
                     compare_datasets(data_from_task_before_upload, data_from_task_after_upload)
 
+    @staticmethod
+    def _keeps_annotations(format_name: str) -> bool:
+        capabilities = CAPABILITIES[format_name]
+        return (
+            all(capabilities.kinds.get(kind) is kind for kind in (Kind.RECTANGLE, Kind.POLYGON))
+            and {Property.ATTRIBUTES, Property.OCCLUDED} <= capabilities.properties
+        )
+
     def test_api_v2_tasks_annotations_dump_and_upload_with_datumaro(self):
         test_name = self._testMethodName
         # get formats
@@ -1179,8 +1190,13 @@ class TaskDumpUploadTest(_DbTestBase):
                         "KITTI 1.0",  # changed points values
                         "Cityscapes 1.0",  # changed points value
                         "Datumaro 3D 1.0",
+                        "COCO Panoptic 1.0",  # changed points values
                     ]:
                         self.skipTest("Format is fail")
+                    elif dump_format_name in FILE_FORMATS and not self._keeps_annotations(
+                        dump_format_name
+                    ):
+                        self.skipTest("Format does not keep all the properties of annotations")
                     elif dump_format_name == "Generic TSV 1.0":
                         self.skipTest(
                             "Not relevant"

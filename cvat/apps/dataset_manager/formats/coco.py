@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import BinaryIO
 
 from datumaro.components.annotation import AnnotationType
-from datumaro.components.dataset import StreamDataset
+from datumaro.components.dataset import Dataset, StreamDataset
 from datumaro.components.transformer import ItemTransform
-from datumaro.plugins.data_formats.coco.importer import CocoImporter
+from datumaro.plugins.data_formats.coco.importer import CocoImporter, CocoPanopticImporter
 
 from cvat.apps.dataset_manager.bindings import (
     GetCVATDataExtractor,
@@ -21,7 +21,7 @@ from cvat.apps.dataset_manager.bindings import (
 from cvat.apps.dataset_manager.util import make_zip_archive
 
 from .registry import dm_env, exporter, importer
-from .transformations import EllipsesToMasks
+from .transformations import EllipsesToMasks, RotatedBoxesToPolygons
 
 _REQUIRE_ISCROWD = False
 
@@ -119,3 +119,26 @@ def _import_keypoints(src_file, temp_dir, instance_data, load_data_callback=None
         )
         dataset = dataset.transform(RemoveBboxAnnotations)
         import_dm_annotations(dataset, instance_data)
+
+
+@exporter(name="COCO Panoptic", ext="ZIP", version="1.0")
+def _export_panoptic(dst_file, temp_dir, instance_data, save_images=False):
+    with GetCVATDataExtractor(instance_data, include_images=save_images) as extractor:
+        dataset = Dataset.from_extractors(extractor, env=dm_env)
+        dataset.transform(RotatedBoxesToPolygons)
+        dataset.transform("polygons_to_masks")
+        dataset.transform("boxes_to_masks")
+        dataset.transform(EllipsesToMasks)
+        dataset.export(temp_dir, "coco_panoptic", save_media=save_images, merge_images=False)
+
+    make_zip_archive(temp_dir, dst_file)
+
+
+@importer(name="COCO Panoptic", ext="ZIP", version="1.0")
+def _import_panoptic(src_file, temp_dir, instance_data, load_data_callback=None, **kwargs):
+    zipfile.ZipFile(src_file).extractall(temp_dir)
+    detect_dataset(temp_dir, format_name="coco_panoptic", importer=CocoPanopticImporter)
+    dataset = Dataset.import_from(temp_dir, "coco_panoptic", env=dm_env)
+    if load_data_callback is not None:
+        load_data_callback(dataset, instance_data)
+    import_dm_annotations(dataset, instance_data)

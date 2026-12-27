@@ -29,6 +29,7 @@ setup() {
     uv venv --allow-existing --managed-python --python 3.12 "$VENV_DIR"
     cat "$REPO_DIR"/cvat/requirements/{base,production}.txt \
         "$REPO_DIR/utils/dataset_manifest/requirements.txt" "$SCRIPT_DIR/requirements.txt" \
+        "$SCRIPT_DIR/requirements-formats.txt" \
         | grep -vE '^(-r |python-ldap==|django-auth-ldap==)' \
         | DATUMARO_HEADLESS=1 uv pip install --python "$VENV_DIR/bin/python" \
             --only-binary lxml --only-binary xmlsec -r -

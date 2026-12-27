@@ -1,0 +1,4 @@
+# Optional packages. Without them, only the dataset formats that need them are disabled.
+roifile==2026.11.6
+tifffile==2026.12.12
+zarr==3.5.0

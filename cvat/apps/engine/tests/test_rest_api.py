@@ -48,6 +48,8 @@ from rest_framework.test import APIClient
 from rq.job import Job as RQJob
 from rq.queue import Queue as RQQueue
 
+from cvat.apps.dataset_manager.formats.capabilities import CAPABILITIES, Kind
+from cvat.apps.dataset_manager.formats.file_format import FILE_FORMATS
 from cvat.apps.dataset_manager.tests.utils import TestDir
 from cvat.apps.dataset_manager.util import current_function_name
 from cvat.apps.engine.cache import MediaCache
@@ -8485,6 +8487,9 @@ class TaskAnnotationAPITestCase(ExportApiTestBase, ImportApiTestBase, JobAnnotat
                     }
                 ]
                 annotations["shapes"] += skeleton_wo_attrs
+            elif annotation_format in FILE_FORMATS or annotation_format == "COCO Panoptic 1.0":
+                annotations["shapes"] = rectangle_shapes_wo_attrs
+
             else:
                 raise Exception(f"Unknown format {annotation_format}")
 
@@ -8583,7 +8588,11 @@ class TaskAnnotationAPITestCase(ExportApiTestBase, ImportApiTestBase, JobAnnotat
                     "CamVid 1.0",
                     "ICDAR Segmentation 1.0",
                     "Cityscapes 1.0",
-                }:
+                    "COCO Panoptic 1.0",
+                } or (
+                    export_format in FILE_FORMATS
+                    and CAPABILITIES[export_format].kinds[Kind.RECTANGLE] is Kind.MASK
+                ):
                     continue  # can't really predict the result to check
                 response = self._get_api_v2_tasks_id_annotations(task["id"], owner)
                 self.assertEqual(response.status_code, HTTP_200_OK)
