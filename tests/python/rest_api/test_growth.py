@@ -13,7 +13,7 @@ class TestGrowthData:
     INITIAL_PROMPT_STATE = {
         "github_prompt_shown": False,
         "github_prompt_support_clicked": False,
-        "github_prompt_enabled": True,
+        "github_prompt_enabled": False,
         "promotion_notifications_allowed": True,
     }
 
@@ -85,11 +85,6 @@ class TestGrowthData:
             assert response.status_code == HTTPStatus.OK
 
             expected_prompt_state.update(fields)
-            expected_prompt_state["github_prompt_enabled"] = (
-                expected_prompt_state["promotion_notifications_allowed"]
-                and not expected_prompt_state["github_prompt_shown"]
-                and not expected_prompt_state["github_prompt_support_clicked"]
-            )
             self._assert_growth_data(response.json(), self.user, expected_prompt_state)
 
     @pytest.mark.parametrize(

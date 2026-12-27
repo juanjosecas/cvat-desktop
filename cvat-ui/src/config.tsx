@@ -5,11 +5,9 @@
 
 const NO_BREAK_SPACE = '\u00a0';
 const UNDEFINED_ATTRIBUTE_VALUE = '__undefined__';
-const CHANGELOG_URL = 'https://github.com/cvat-ai/cvat/blob/develop/CHANGELOG.md';
-const LICENSE_URL = 'https://github.com/cvat-ai/cvat/blob/develop/LICENSE';
-const DISCORD_URL = 'https://discord.gg/fNR3eXfk6C';
-const GITHUB_URL = 'https://github.com/cvat-ai/cvat';
-const GITHUB_IMAGE_URL = 'https://github.com/cvat-ai/cvat/raw/develop/site/content/en/images/cvat.jpg';
+const GITHUB_URL = 'https://github.com/juanjosecas/cvat-desktop';
+const CHANGELOG_URL = `${GITHUB_URL}/commits/main`;
+const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 const GUIDE_URL = 'https://docs.cvat.ai/docs';
 const QUALITY_TARGET_METRICS_GUIDE_URL =
     `${GUIDE_URL}/qa-analytics/auto-qa/#quality-target-metrics`;
@@ -146,9 +144,7 @@ export default {
     NO_BREAK_SPACE,
     CHANGELOG_URL,
     LICENSE_URL,
-    DISCORD_URL,
     GITHUB_URL,
-    GITHUB_IMAGE_URL,
     GUIDE_URL,
     QUALITY_TARGET_METRICS_GUIDE_URL,
     UPGRADE_GUIDE_URL,

@@ -8,7 +8,7 @@ from datetime import timedelta
 from attr.converters import to_bool
 
 GITHUB_STAR_PROMPT_COOLDOWN = timedelta(days=30)
-GITHUB_STAR_PROMPT_POLICY = "cvat.apps.growth.policies.EnabledGitHubStarPromptPolicy"
+GITHUB_STAR_PROMPT_POLICY = "cvat.apps.growth.policies.DisabledGitHubStarPromptPolicy"
 
 # Content is fetched from the docs site at runtime.
 # Publishing new content does not require redeploying CVAT.
