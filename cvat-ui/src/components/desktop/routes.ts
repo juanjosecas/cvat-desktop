@@ -6,6 +6,7 @@ import React from 'react';
 
 import AddMediaPage from './add-media-page';
 import HomePage from './home-page';
+import DatasetManagerPage from './dataset-manager/dataset-manager-page';
 import ImportDatasetPage from './import-dataset-page';
 import NewProjectPage from './new-project-page';
 import OpenProjectPage from './open-project-page';
@@ -19,4 +20,5 @@ export const desktopRoutes: [string, React.ComponentType][] = [
     ['/open-project', OpenProjectPage],
     ['/open-project/:id/add-media', AddMediaPage],
     ['/import-dataset', ImportDatasetPage],
+    ['/dataset-manager/:mode(import|export|convert)', DatasetManagerPage],
 ];

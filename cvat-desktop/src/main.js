@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const {
-    app, BrowserWindow, dialog, session, shell,
+    app, BrowserWindow, dialog, ipcMain, session, shell,
 } = require('electron');
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '../..');
@@ -18,7 +18,12 @@ const WINDOW_OPTIONS = {
     width: 1440,
     height: 900,
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        preload: path.join(__dirname, 'preload.js'),
+    },
 };
 
 let backend = null;
@@ -85,6 +90,27 @@ function blockRemoteRequests(origin) {
     );
 }
 
+/** Lets the pages of the application ask for a path. Only the path is returned, not the contents. */
+function handlePathRequests(origin) {
+    ipcMain.handle('choose-path', async (event, kind, defaultName) => {
+        const window = BrowserWindow.fromWebContents(event.sender);
+        if (!window || !event.senderFrame || new URL(event.senderFrame.url).origin !== origin) {
+            return null;
+        }
+        if (kind === 'save') {
+            const { canceled, filePath } = await dialog.showSaveDialog(window, {
+                defaultPath: typeof defaultName === 'string' ? path.basename(defaultName) : undefined,
+                filters: [{ name: 'ZIP archive', extensions: ['zip'] }],
+            });
+            return canceled ? null : filePath;
+        }
+        const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+            properties: [kind === 'directory' ? 'openDirectory' : 'openFile'],
+        });
+        return canceled ? null : filePaths[0];
+    });
+}
+
 function setUpWindow(window, origin) {
     const { webContents } = window;
 
@@ -129,6 +155,7 @@ async function main() {
     const { origin } = new URL(url);
 
     blockRemoteRequests(origin);
+    handlePathRequests(origin);
     setUpWindow(window, origin);
     await window.loadURL(url).catch((error) => {
         // Another navigation, such as a page reload, has replaced this one

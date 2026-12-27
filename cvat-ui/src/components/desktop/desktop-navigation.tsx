@@ -17,6 +17,7 @@ function DesktopNavigation(): JSX.Element {
         { title: 'Quick Annotation', path: '/quick-annotation' },
         { title: 'New Project', path: '/new-project' },
         { title: 'Open Project', path: '/open-project' },
+        { title: 'Import / Export', path: '/dataset-manager/import' },
         { title: 'Models', path: '/models' },
     ];
 

@@ -1,0 +1,89 @@
+// Copyright (C) CVAT.ai Corporation
+//
+// SPDX-License-Identifier: MIT
+
+@import 'base';
+
+.cvat-dataset-manager-page {
+    .ant-tabs-tabpane,
+    .ant-card-body {
+        display: flex;
+        flex-direction: column;
+        gap: $grid-unit-size * 2;
+    }
+
+    .ant-tabs-tabpane-hidden {
+        display: none;
+    }
+}
+
+.cvat-dataset-manager-path,
+.cvat-dataset-manager-frames {
+    display: flex;
+    gap: $grid-unit-size;
+}
+
+.cvat-dataset-manager-start {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $grid-unit-size * 2;
+}
+
+.cvat-dataset-manager-compatibility {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $grid-unit-size;
+
+    > .ant-typography {
+        flex-basis: 100%;
+    }
+}
+
+.cvat-dataset-manager-options {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: center;
+    gap: $grid-unit-size $grid-unit-size * 2;
+
+    > .ant-checkbox-wrapper {
+        grid-column: 1 / -1;
+    }
+}
+
+.cvat-dataset-manager-classes {
+    display: grid;
+    grid-template-columns: 1fr max-content 1fr;
+    align-items: center;
+    gap: $grid-unit-size;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.cvat-dataset-manager-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $grid-unit-size * 2;
+
+    figure {
+        margin: 0;
+    }
+
+    svg {
+        width: 100%;
+        max-height: 240px;
+        background: $background-color-1;
+    }
+
+    path {
+        fill-opacity: 0.3;
+        fill-rule: evenodd;
+        stroke-width: 2px;
+        vector-effect: non-scaling-stroke;
+    }
+
+    figcaption {
+        display: flex;
+        flex-direction: column;
+    }
+}

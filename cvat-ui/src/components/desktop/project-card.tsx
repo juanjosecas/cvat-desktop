@@ -129,6 +129,12 @@ function ProjectCard({ project }: Readonly<Props>): JSX.Element {
                 <Button size='small' onClick={() => dispatch(exportActions.openExportDatasetModal(project))}>
                     Export Dataset
                 </Button>
+                <Button
+                    size='small'
+                    onClick={() => history.push(`/dataset-manager/export?project=${project.id}`)}
+                >
+                    Export Manager
+                </Button>
                 <Button size='small' onClick={() => history.push(`/projects/${project.id}`)}>
                     Advanced Settings
                 </Button>

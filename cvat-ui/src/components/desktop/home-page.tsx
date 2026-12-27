@@ -11,7 +11,7 @@ import Text from 'antd/lib/typography/Text';
 import Title from 'antd/lib/typography/Title';
 import {
     AppstoreOutlined, FolderOpenOutlined, ImportOutlined, PlusOutlined, RobotOutlined, SettingOutlined,
-    ThunderboltOutlined,
+    SwapOutlined, ThunderboltOutlined,
 } from '@ant-design/icons';
 
 import { switchSettingsModalVisible } from 'actions/settings-actions';
@@ -48,6 +48,11 @@ function HomePage(): JSX.Element {
         description: 'Open an annotated dataset or a CVAT backup',
         icon: <ImportOutlined />,
         onClick: () => history.push('/import-dataset'),
+    }, {
+        title: 'Import / Export Manager',
+        description: 'Convert between formats, map classes, check for losses',
+        icon: <SwapOutlined />,
+        onClick: () => history.push('/dataset-manager/import'),
     }, {
         title: 'Models',
         description: modelsCount ? `Available models: ${modelsCount}` : 'No models are installed',
