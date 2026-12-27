@@ -112,7 +112,7 @@ export class OperationError extends Error {
 }
 
 async function request<Response>(path: string, method = 'GET', data?: object): Promise<Response> {
-    const response = await core.server.request(`${API_URL}/${path}`, { method, data });
+    const response = await core.server.request(`${API_URL}/${path}`, { method, data }) as { data: Response };
     return response.data;
 }
 
