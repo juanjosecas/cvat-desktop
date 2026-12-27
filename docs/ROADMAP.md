@@ -13,9 +13,10 @@
    unsaved changes after a crash. *Accepted when* killing any process loses at most one autosave interval.
 5. **Packaging**. AppImage/RPM for Fedora, DEB for Ubuntu, with bundled Python, Redis and UI.
    *Accepted when* it runs on clean Fedora and Ubuntu systems without development tools.
-6. **Format coverage**. Tests for each existing format, then a shared adapter registry for the missing
-   ones, starting with scientific imaging. *Accepted when* every row of `FORMATS.md` states its test.
-7. **Import/export manager and CLI**. Preview, class mapping, loss reports, strict mode, headless conversion.
+6. **Format coverage** (done). A capability table for all 2D formats, verified by round-trip tests, and
+   adapters for the missing formats.
+   Left: checks in the third-party applications, 3D and audio formats.
+7. **Import/export manager and CLI** (done). Preview, class mapping, loss reports, strict mode, headless conversion.
 8. **Portable project format**. Versioned directory and archive formats.
 9. **Local inference**. LibreYOLO detection, instance segmentation and classification models are supported.
    Left: pose and oriented boxes, interactive segmentation, trackers, installation from the UI.

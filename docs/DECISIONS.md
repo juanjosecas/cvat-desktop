@@ -65,3 +65,20 @@ Class names are read in a separate process and cached, so listing the models doe
 
 The server repeats failed imports after 10, 20 and 30 seconds, and exports after 60 seconds, up to 5 times.
 On the desktop this only delayed the message about an invalid file.
+
+## 10. Existing adapters run without a project
+
+An adapter expects the data of a project or a task. `DatasetInstance` replaces it with a dataset, so files are converted
+with the same code that exports projects, instead of a second implementation of 29 formats.
+"CVAT for video" needs track keyframes, which datasets do not have, so it is refused.
+
+## 11. Losses are measured, not documented by hand
+
+Adapters drop unsupported annotations silently. `capabilities.py` lists what survives a round trip, and the tests repeat
+the measurement. This found that a project import lost ellipses and masks in CVAT XML, and masks in Open Images.
+Both are fixed.
+
+## 12. Optional format packages
+
+Only `zarr`, `tifffile` and `roifile` are additional, and are imported when used. HDF5, Parquet and NumPy use packages
+that CVAT already requires. TFRecord files are written with `protobuf` instead of TensorFlow.

@@ -40,7 +40,7 @@ On Linux, the kernel stops the child processes if the supervisor is killed.
 ## Simplified workflow
 
 `cvat-ui/src/components/desktop` contains the pages, available when the `SINGLE_USER` flag is set.
-They call the existing project, task and import actions, there are no additional REST endpoints.
+They call the existing project, task and import actions. Only the import/export manager has its own endpoints.
 
 - `dataset-actions.ts` creates a project with one task for all images and one task per video, because
   CVAT does not support tasks with mixed media. Failure or cancellation removes everything created.
@@ -50,6 +50,19 @@ They call the existing project, task and import actions, there are no additional
   the order of the tools and the recommended formats.
 
 `cvat.apps.desktop.libreyolo_gateway` adds local models to the existing lambda function API.
+
+## Import and export
+
+- `dataset_manager/formats`: the adapters and their registry. `file_format.py` is the interface of the formats
+  that have no Datumaro plugin. They only convert `records.py` structures to files and back.
+- `dataset_manager/formats/capabilities.py`: what each 2D format keeps. Used by the warnings, detection, tests and docs.
+- `dataset_manager/interchange`: detection, validation, dataset changes (mapping, filters, split), and the operations
+  *inspect*, *import*, *export* and *convert*. Independent of the UI. The common representation is a Datumaro dataset.
+- `desktop/interchange_jobs.py` runs the operations in the existing import worker, one at a time.
+  `desktop/interchange_views.py` is their API, which takes local paths. It needs the session of the desktop window.
+- `cvat-desktop/interchange.sh`: the command line. Conversion and export run in its own process. Import uses the worker
+  of the running application.
+- `cvat-ui/src/components/desktop/dataset-manager`: the pages. `cvat-desktop/src/preload.js` provides native file dialogs.
 
 ## Data directory
 

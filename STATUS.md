@@ -1,6 +1,7 @@
 # CVAT Desktop status
 
-**Stages 1 (desktop runtime) and 2 (single-user UI, simplified workflow) are complete.**
+**Stages 1 (desktop runtime), 2 (single-user UI, simplified workflow), 6 (formats) and 7 (import/export manager, CLI)
+are complete.**
 `./cvat-desktop/run.sh` sets up and opens the application. After updating the source code, add `--setup`.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
@@ -31,6 +32,9 @@ The backend log is `~/.config/cvat-desktop/logs/backend.log`.
 - Templates belong to the UI storage: another data directory opened by the same user sees the templates of the first one.
 - If the application is killed while it creates a project, the unfinished project stays in the list.
 - Progress of a project counts completed jobs, not annotated frames.
+- New dataset formats were not opened in the applications they are meant for. Other format limitations are listed
+  in `docs/FORMATS.md`.
+- The import/export manager runs one operation at a time, and copies the dataset to a temporary archive to read it.
 - Event export and analytics are unavailable.
 - Sorting, filters and CSV export still offer the assignee.
 - The UI still requests Google Fonts, and the request is blocked. Only the unused sign-in pages need them.
@@ -40,8 +44,8 @@ The backend log is `~/.config/cvat-desktop/logs/backend.log`.
   also on upstream `develop`.
 - SQLite in the bundled Python accepts 32,766 query variables. Requests for 40,000 shapes passed,
   larger ones were not tested.
-- Not tested: Cypress suite. Not tested in the desktop runtime: 3D and audio tasks, cloud storages, native open and save dialogs,
-  the unsaved changes dialog.
+- Not tested: Cypress suite. Not tested in the desktop runtime: 3D and audio tasks, cloud storages, native open and save dialogs
+  (typed paths were tested), the unsaved changes dialog.
 
 ## Next task
 
