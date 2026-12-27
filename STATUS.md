@@ -41,7 +41,7 @@ The backend log is `~/.config/cvat-desktop/logs/backend.log`.
 - Files are copied into the data directory on import.
 - A job aborted on exit is not resumed.
 - `TaskExportTest.test_empty_images_are_exported` fails when run separately from the full suite,
-  also on upstream `develop`.
+  also on the upstream base commit.
 - SQLite in the bundled Python accepts 32,766 query variables. Requests for 40,000 shapes passed,
   larger ones were not tested.
 - Not tested: Cypress suite. Not tested in the desktop runtime: 3D and audio tasks, cloud storages, native open and save dialogs

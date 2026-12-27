@@ -323,10 +323,10 @@ Do not sacrifice annotation correctness for performance.
 
 ## Git
 
-- Use desktop as the integration branch for this project.
-- Create it from the verified current base if absent.
-- Use desktop/<task-name> for additional task branches.
-- Preserve the original upstream branch.
+- Use main as the only permanent branch of this project.
+- Use desktop/<task-name> for temporary task branches and delete them once merged.
+- This repository is independent of cvat-ai/cvat. It is based on upstream commit
+  69f7f5a2f00daef27388ee6ac0a17fb55fdfe305.
 - Use the PR base when working on an existing PR.
 - Review the complete diff against the target branch.
 - Do not commit unrelated user changes.
