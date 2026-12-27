@@ -10,6 +10,7 @@ import re
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Collection, Generator, Iterable, Iterator, Mapping, Sequence
+from contextlib import nullcontext
 from datetime import timedelta
 from functools import partial, reduce
 from operator import add
@@ -64,6 +65,9 @@ if TYPE_CHECKING:
     from .project import ProjectAnnotation
 
 slogger = ServerLogManager(__name__)
+
+# The format of the datasets read by the adapters without a Datumaro plugin
+RECORDS_DATASET_FORMAT = "cvat_records"
 
 CVAT_INTERNAL_ATTRIBUTES = {
     "occluded",
@@ -2146,13 +2150,78 @@ class CvatDataExtractor(dm.DatasetBase, CVATDataExtractorMixin):
         return True
 
 
+class _DatasetExtractor(dm.DatasetBase):
+    """Makes any dataset acceptable for both the regular and the stream datasets"""
+
+    def __init__(self, dataset: dm.IDataset) -> None:
+        super().__init__(
+            length=len(dataset), subsets=list(dataset.subsets()), media_type=dataset.media_type()
+        )
+        self._dataset = dataset
+
+    def __iter__(self) -> Iterator[dm.DatasetItem]:
+        return iter(self._dataset)
+
+    def categories(self) -> dm.CategoriesInfo:
+        return self._dataset.categories()
+
+    @property
+    def is_stream(self) -> bool:
+        return True
+
+
+class DatasetInstance:
+    """
+    Stands in for the data of a project or a task when the adapters convert dataset files,
+    so there is nothing to match the frames with in the database.
+    The dataset is only set for an export.
+    """
+
+    META_FIELD = "dataset"
+
+    def __init__(self, dataset: dm.IDataset | None = None) -> None:
+        self.dataset = dataset
+        self.frame_info: dict[int, dict[str, Any]] = {}
+        self.meta = {self.META_FIELD: {"labels": self._describe_labels()}}
+
+    def _describe_labels(self) -> list[tuple[str, dict[str, Any]]]:
+        if self.dataset is None:
+            return []
+        labels = self.dataset.categories().get(dm.AnnotationType.label, dm.LabelCategories())
+        colors: list[str] = []
+        for label in labels.items:
+            colors.append(get_label_color(label.name, colors))
+        return [
+            (
+                "label",
+                {
+                    "name": label.name,
+                    "parent": label.parent,
+                    "color": color,
+                    "type": str(LabelType.ANY),
+                    "attributes": [],
+                },
+            )
+            for label, color in zip(labels.items, colors)
+        ]
+
+    def match_frame(self, *args, **kwargs) -> None:
+        return None
+
+    def match_frame_fuzzy(self, *args, **kwargs) -> None:
+        return None
+
+
 def GetCVATDataExtractor(
-    instance_data: ProjectData | CommonData,
+    instance_data: ProjectData | CommonData | DatasetInstance,
     include_images: bool = False,
     format_type: str = None,
     dimension: DimensionType = DimensionType.DIM_2D,
     **kwargs,
 ):
+    if isinstance(instance_data, DatasetInstance):
+        return nullcontext(_DatasetExtractor(instance_data.dataset))
+
     kwargs.update(
         {
             "include_images": include_images,
@@ -2517,6 +2586,7 @@ def import_dm_annotations(dm_dataset: dm.Dataset, instance_data: ProjectData | C
         "yolo_ultralytics_segmentation",
         "yolo_ultralytics_oriented_boxes",
         "yolo_ultralytics_pose",
+        RECORDS_DATASET_FORMAT,
     ]
 
     label_cat = dm_dataset.categories()[dm.AnnotationType.label]
@@ -2607,6 +2677,8 @@ def import_dm_annotations(dm_dataset: dm.Dataset, instance_data: ProjectData | C
                     if (
                         track_id is None
                         or "keyframe" not in ann.attributes
+                        # There are no tracks of masks
+                        or ann.type == dm.AnnotationType.mask
                         or dm_dataset.format not in track_formats
                     ):
                         elements = []

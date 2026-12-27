@@ -6,16 +6,19 @@
 import os
 import os.path as osp
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping
 from glob import glob
 from io import BufferedWriter
 from pathlib import Path
+from types import SimpleNamespace
 
 from datumaro.components.annotation import (
     AnnotationType,
     Bbox,
+    Ellipse,
     Label,
     LabelCategories,
+    Mask,
     Points,
     Polygon,
     PolyLine,
@@ -30,6 +33,8 @@ from defusedxml import ElementTree
 
 from cvat.apps.dataset_manager.bindings import (
     CommonData,
+    CvatExportError,
+    DatasetInstance,
     JobData,
     NoMediaInAnnotationFileError,
     ProjectData,
@@ -41,10 +46,12 @@ from cvat.apps.dataset_manager.bindings import (
 )
 from cvat.apps.dataset_manager.util import make_zip_archive
 from cvat.apps.engine.media_io.frame_provider import FrameOutputType, make_frame_provider
-from cvat.apps.engine.models import FrameQuality, TaskMode
+from cvat.apps.engine.models import FrameQuality, SourceType, TaskMode
 from cvat.utils.paths import join_untrusted_path
 
+from .records import Record, RecordType, annotation_to_record
 from .registry import dm_env, exporter, importer
+from .transformations import MaskConverter
 
 
 class CvatPath:
@@ -56,7 +63,7 @@ class CvatPath:
 
 
 class CvatExtractor(DatasetBase):
-    _SUPPORTED_SHAPES = ("box", "polygon", "polyline", "points", "skeleton")
+    _SUPPORTED_SHAPES = ("box", "ellipse", "mask", "polygon", "polyline", "points", "skeleton")
 
     def __init__(self, path, subsets=None, *, ctx: ImportContext | None = None):
         assert osp.isfile(path), path
@@ -312,6 +319,11 @@ class CvatExtractor(DatasetBase):
                                 ],
                             )
                         )
+                    elif el.tag == "ellipse":
+                        cx, cy, rx, ry = (float(el.attrib[n]) for n in ("cx", "cy", "rx", "ry"))
+                        shape["points"] = [cx - rx, cy - ry, cx + rx, cy + ry]
+                    elif el.tag == "mask":
+                        shape["points"] = cls._parse_mask_points(el.attrib)
                     elif el.tag == "skeleton":
                         shape["points"] = []
                     else:
@@ -511,6 +523,12 @@ class CvatExtractor(DatasetBase):
         categories[AnnotationType.label] = label_cat
         return categories, tasks_info, attribute_types
 
+    @staticmethod
+    def _parse_mask_points(attributes: Mapping[str, str]) -> list[int]:
+        left, top, width, height = (int(attributes[n]) for n in ("left", "top", "width", "height"))
+        rle = [int(count) for count in attributes["rle"].split(",")]
+        return [*rle, left, top, left + width - 1, top + height - 1]
+
     @classmethod
     def _parse_shape_ann(cls, ann, categories):
         ann_id = ann.get("id", 0)
@@ -581,6 +599,29 @@ class CvatExtractor(DatasetBase):
                 id=ann_id,
                 attributes=attributes,
                 group=group,
+            )
+
+        elif ann_type == "ellipse":
+            return Ellipse(
+                *points,
+                label=label_id,
+                z_order=z_order,
+                id=ann_id,
+                attributes=attributes,
+                group=group,
+            )
+
+        elif ann_type == "mask":
+            return MaskConverter.cvat_rle_to_dm_rle(
+                SimpleNamespace(
+                    points=points,
+                    label=label_id,
+                    z_order=z_order,
+                    attributes=attributes,
+                    group=group,
+                ),
+                img_h=int(ann["height"]),
+                img_w=int(ann["width"]),
             )
 
         elif ann_type == "skeleton":
@@ -835,7 +876,7 @@ def dump_as_cvat_annotation(dumper, annotations: JobData | TaskData | ProjectDat
     for frame_annotation in annotations.group_by_frame(include_empty=True):
         frame_id = frame_annotation.frame
         image_attrs = {"id": str(frame_id), "name": frame_annotation.name}
-        if isinstance(annotations, ProjectData):
+        if isinstance(annotations, ProjectData | _DatasetFrames):
             image_attrs["subset"] = frame_annotation.subset
             image_attrs["task_id"] = str(frame_annotation.task_id)
         image_attrs["width"] = str(frame_annotation.width)
@@ -1527,9 +1568,112 @@ def _export_project(
     make_zip_archive(temp_dir, dst_file)
 
 
+class _DatasetFrames:
+    """Provides a dataset without a task in the form expected by dump_as_cvat_annotation()"""
+
+    def __init__(self, instance_data: DatasetInstance) -> None:
+        self._dataset = instance_data.dataset
+        self.meta = {
+            "project": {
+                "labels": instance_data.meta[instance_data.META_FIELD]["labels"],
+                "subsets": "\n".join(self._dataset.subsets()),
+            }
+        }
+
+    def group_by_frame(self, include_empty: bool) -> Iterator[CommonData.Frame]:
+        assert include_empty
+        labels = self._dataset.categories()[AnnotationType.label]
+        for index, item in enumerate(self._dataset):
+            size = item.media_as(Image).size
+            if size is None:
+                raise CvatExportError(f"The size of the image '{item.id}' is unknown")
+            height, width = size
+            shapes = []
+            tags = []
+            for annotation in item.annotations:
+                record = annotation_to_record(annotation, labels)
+                if record.type is RecordType.TAG:
+                    tags.append(self._make_tag(record, index))
+                else:
+                    shapes.append(self._make_shape(record, index))
+            yield CommonData.Frame(
+                idx=index,
+                id=index,
+                frame=index,
+                name=item.id + (item.media.ext or ""),
+                subset=item.subset,
+                task_id=0,
+                height=height,
+                width=width,
+                labeled_shapes=shapes,
+                tags=tags,
+            )
+
+    @staticmethod
+    def _make_attributes(record: Record) -> list[CommonData.Attribute]:
+        return [
+            CommonData.Attribute(
+                name, str(value).lower() if isinstance(value, bool) else str(value)
+            )
+            for name, value in record.attributes.items()
+        ]
+
+    def _make_tag(self, record: Record, frame: int) -> CommonData.Tag:
+        return CommonData.Tag(
+            frame=frame,
+            label=record.label,
+            attributes=self._make_attributes(record),
+            source=SourceType.FILE.value,
+            group=record.group,
+        )
+
+    def _make_shape(self, record: Record, frame: int) -> CommonData.LabeledShape:
+        points = record.points
+        if record.type is RecordType.ELLIPSE:
+            left, top, right, bottom = points
+            points = [(left + right) / 2, (top + bottom) / 2, right, top]
+        elif record.type is RecordType.MASK:
+            points = MaskConverter.dm_mask_to_cvat_rle(Mask(record.mask))
+        return CommonData.LabeledShape(
+            type=record.type.value,
+            frame=frame,
+            label=record.label,
+            points=points,
+            occluded=record.occluded,
+            outside=record.outside,
+            attributes=self._make_attributes(record),
+            source=SourceType.FILE.value,
+            rotation=record.rotation,
+            group=record.group,
+            z_order=record.z_order,
+            elements=[self._make_shape(element, frame) for element in record.elements],
+        )
+
+
+def _export_dataset(
+    dst_file: BufferedWriter, temp_dir: str, instance_data: DatasetInstance, *, save_images: bool
+) -> None:
+    with open(osp.join(temp_dir, "annotations.xml"), "wb") as f:
+        dump_task_or_job_anno(f, _DatasetFrames(instance_data), dump_as_cvat_annotation)
+
+    if save_images:
+        images_dir = Path(temp_dir, CvatPath.IMAGES_DIR)
+        for item in instance_data.dataset:
+            if item.media.has_data:
+                path = join_untrusted_path(
+                    join_untrusted_path(images_dir, item.subset), item.id + item.media.ext
+                )
+                path.parent.mkdir(parents=True, exist_ok=True)
+                item.media.save(str(path))
+
+    make_zip_archive(temp_dir, dst_file)
+
+
 @exporter(name="CVAT for video", ext="ZIP", version="1.1")
 def _export_video(dst_file, temp_dir, instance_data, save_images=False):
-    if isinstance(instance_data, ProjectData):
+    if isinstance(instance_data, DatasetInstance):
+        raise CvatExportError("Only projects, tasks and jobs can be exported in this format")
+    elif isinstance(instance_data, ProjectData):
         _export_project(
             dst_file,
             temp_dir,
@@ -1549,7 +1693,9 @@ def _export_video(dst_file, temp_dir, instance_data, save_images=False):
 
 @exporter(name="CVAT for images", ext="ZIP", version="1.1")
 def _export_images(dst_file, temp_dir, instance_data, save_images=False):
-    if isinstance(instance_data, ProjectData):
+    if isinstance(instance_data, DatasetInstance):
+        _export_dataset(dst_file, temp_dir, instance_data, save_images=save_images)
+    elif isinstance(instance_data, ProjectData):
         _export_project(
             dst_file,
             temp_dir,
@@ -1575,7 +1721,7 @@ def _import(src_file, temp_dir, instance_data, load_data_callback=None, **kwargs
         zipfile.ZipFile(src_file).extractall(temp_dir)
 
         detect_dataset(temp_dir, format_name="cvat", importer=_CvatImporter)
-        if isinstance(instance_data, ProjectData):
+        if isinstance(instance_data, ProjectData | DatasetInstance):
             dataset = Dataset.import_from(temp_dir, "cvat", env=dm_env)
             if load_data_callback is not None:
                 load_data_callback(dataset, instance_data)

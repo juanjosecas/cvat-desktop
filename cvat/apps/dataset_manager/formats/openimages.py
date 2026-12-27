@@ -8,8 +8,9 @@ import os.path as osp
 import shutil
 
 from datumaro.components.dataset import Dataset, DatasetItem
+from datumaro.components.media import Image
 from datumaro.plugins.data_formats.open_images import OpenImagesPath
-from datumaro.util.image import DEFAULT_IMAGE_META_FILE_NAME
+from datumaro.util.image import DEFAULT_IMAGE_META_FILE_NAME, find_images
 
 from cvat.apps.dataset_manager.bindings import (
     GetCVATDataExtractor,
@@ -40,6 +41,15 @@ def find_item_ids(path):
                 next(desc)
                 for row in desc:
                     yield row.split(",")[0]
+
+
+def find_images_by_id(path: str) -> dict[str, str]:
+    images_dir = osp.join(path, OpenImagesPath.IMAGES_DIR)
+    return {
+        # The first directory is the subset
+        osp.splitext(osp.relpath(image_path, images_dir))[0].partition(osp.sep)[2]: image_path
+        for image_path in find_images(images_dir, recursive=True)
+    }
 
 
 @exporter(name="Open Images V6", ext="ZIP", version="1.0")
@@ -73,6 +83,8 @@ def _import(src_file, temp_dir, instance_data, load_data_callback=None, **kwargs
             [DatasetItem(id=item_id) for item_id in item_ids], instance_data
         )
 
+        images = find_images_by_id(temp_dir)
+
         for item_id in item_ids:
             frame_info = None
             try:
@@ -82,6 +94,9 @@ def _import(src_file, temp_dir, instance_data, load_data_callback=None, **kwargs
                 pass
             if frame_info is not None:
                 image_meta[item_id] = (frame_info["height"], frame_info["width"])
+            elif item_id in images:
+                # Without the size, the masks are skipped
+                image_meta[item_id] = Image.from_file(path=images[item_id]).size
 
     detect_dataset(
         temp_dir, format_name="open_images", importer=dm_env.importers.get("open_images")
