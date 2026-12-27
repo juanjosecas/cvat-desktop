@@ -27,15 +27,18 @@ Requires Docker with the Compose plugin. Build the images from this repository a
 
 ```bash
 export CVAT_VERSION=local
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml build cvat_server cvat_ui
+docker compose up -d
 docker exec -it cvat_server bash -ic 'python3 ~/manage.py createsuperuser'
 ```
 
-Then open <http://localhost:8080>. Without `docker-compose.dev.yml`, Compose downloads the official CVAT images,
-which don't contain the changes made in this repository.
+Then open <http://localhost:8080>. Requests can fail with error 500 during the first minute, until the
+permission service has loaded its rules.
 
-Stop the services with `docker compose -f docker-compose.yml -f docker-compose.dev.yml down`. The data is kept in
-Docker volumes.
+Keep `CVAT_VERSION=local` set: without it, Compose downloads the official CVAT
+images, which don't contain the changes made in this repository.
+
+Stop the services with `docker compose down`. The data is kept in Docker volumes.
 
 For models that run as serverless functions, see [components/serverless](components/serverless/README.md).
 The [CVAT documentation](https://docs.cvat.ai/docs/) describes the annotation tools and the server administration.

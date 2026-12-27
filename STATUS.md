@@ -46,6 +46,8 @@ The backend log is `~/.config/cvat-desktop/logs/backend.log`.
   larger ones were not tested.
 - Not tested: Cypress suite. Not tested in the desktop runtime: 3D and audio tasks, cloud storages, native open and save dialogs
   (typed paths were tested), the unsaved changes dialog.
+- The Docker version was built and tested with one image task: create, annotate, export. Its REST API and SDK test suites
+  were not run.
 
 ## Next task
 
